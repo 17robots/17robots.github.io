@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>17robots — Single-Binary Infrastructure &amp; Delivery Stack</title>
+  <meta name="description" content="Small, signed, single-binary tools written in Dyn sharing one typed configuration language (DCF): draw, dam, desk, dial, door, and deck.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="site.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem("dcf-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="./">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="6"/>
+          <path d="M9 11h14M9 16h14M9 21h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        </svg>
+        <span>17robots</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#tools">Tools</a>
+        <a href="#how-it-fits">How It Fits</a>
+        <a href="#verify">Verification</a>
+        <button id="theme-btn" class="theme-btn" type="button" title="Switch theme (Light / Warm / Dark)" aria-label="Switch color theme">Theme</button>
+        <a class="repo" href="https://github.com/17robots">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="inner">
+        <p class="pill">Zero YAML &middot; Zero HCL &middot; Signed Single Binaries</p>
+        <h1>One typed language.<br>Every layer of your stack.</h1>
+        <p class="lead">
+          17robots is a cohesive suite of pure-Dyn infrastructure and delivery tools sharing
+          <a href="https://17robots.github.io/dcf/">DCF</a> schemas and LSP autocomplete.
+          Adopt any tool standalone on day one, or compose the full stack from laptop to multi-cloud fleet.
+        </p>
+        <div class="install">
+          <span class="prompt" aria-hidden="true">$</span>
+          <code id="install-cmd">mise use -g github:17robots/dcf github:17robots/draw github:17robots/dam github:17robots/desk github:17robots/dial github:17robots/door github:17robots/deck</code>
+        </div>
+      </div>
+    </section>
+
+    <section id="tools" class="band">
+      <div class="inner">
+        <h2>The Stack</h2>
+        <p class="sub">Each tool compiles to a single ~1–2 MB native binary with Ed25519 signed checksums and GitHub build provenance attestations.</p>
+        <div class="grid">
+          <a class="card" href="https://17robots.github.io/draw/">
+            <div class="card-top"><span class="badge">Images</span><span class="arrow">&rarr;</span></div>
+            <h3>draw</h3>
+            <p>Declarative OCI container &amp; golden VM image baker with content-addressed caching, SBOM gates, and Ed25519 image signing.</p>
+            <span class="meta">Replaces Dockerfile / Packer &middot; draw build</span>
+          </a>
+
+          <a class="card" href="https://17robots.github.io/dam/">
+            <div class="card-top"><span class="badge">Infrastructure</span><span class="arrow">&rarr;</span></div>
+            <h3>dam</h3>
+            <p>DAG-based Infrastructure as Code with AWS, GCP, DigitalOcean, Cloudflare &amp; SSH providers, encrypted S3/Postgres state, policies, and tf-bridge.</p>
+            <span class="meta">Replaces Terraform / OpenTofu &middot; dam plan &middot; dam apply</span>
+          </a>
+
+          <a class="card" href="https://17robots.github.io/desk/">
+            <div class="card-top"><span class="badge">Orchestrator</span><span class="arrow">&rarr;</span></div>
+            <h3>desk</h3>
+            <p>Single-binary workload orchestrator with Postgres HA control planes, autoscaling, WireGuard mesh, ACME TLS ingress, CRDs, federation rollouts, and TUI.</p>
+            <span class="meta">Replaces Kubernetes / Nomad / Compose &middot; desk apply</span>
+          </a>
+
+          <a class="card" href="https://17robots.github.io/dial/">
+            <div class="card-top"><span class="badge">Secrets &amp; PKI</span><span class="arrow">&rarr;</span></div>
+            <h3>dial</h3>
+            <p>Shamir-sealed secrets manager, HashiCorp Vault Transit-compatible KMS, internal Ed25519 PKI CA, SOPS-style DCF encryption, and personal 2FA vault.</p>
+            <span class="meta">Replaces Vault / SOPS / Doppler &middot; dial kv &middot; dial run</span>
+          </a>
+
+          <a class="card" href="https://17robots.github.io/door/">
+            <div class="card-top"><span class="badge">Zero-Trust Access</span><span class="arrow">&rarr;</span></div>
+            <h3>door</h3>
+            <p>Identity-aware access gateway for private SSH, Postgres, Redis, and HTTP backends with JIT peer approvals, outbound connectors, and session recording.</p>
+            <span class="meta">Replaces Teleport / Boundary &middot; door connect</span>
+          </a>
+
+          <a class="card" href="https://17robots.github.io/deck/">
+            <div class="card-top"><span class="badge">Runner &amp; Pipelines</span><span class="arrow">&rarr;</span></div>
+            <h3>deck</h3>
+            <p>One <code>deck.dcf</code> file: runs recipes locally like <code>just</code> and becomes a gated server pipeline with non-bypassable approvals, OIDC, drift checks, and chaining.</p>
+            <span class="meta">Replaces just + Spacelift / Atlantis &middot; deck run</span>
+          </a>
+        </div>
+
+        <h3 class="sub-h">Foundations</h3>
+        <div class="grid grid-3">
+          <a class="card" href="https://17robots.github.io/dcf/">
+            <div class="card-top"><span class="badge">Config</span><span class="arrow">&rarr;</span></div>
+            <h3>dcf</h3>
+            <p>Typed configuration language with schemas, units (<code>512MiB</code>, <code>30s</code>), <code>use</code>/<code>extend</code> composition, and a built-in LSP (<code>//@schema $prefix/name</code>).</p>
+            <span class="meta">dcf check &middot; dcf lsp</span>
+          </a>
+
+          <a class="card" href="https://17robots.github.io/dyn/">
+            <div class="card-top"><span class="badge">Language</span><span class="arrow">&rarr;</span></div>
+            <h3>dyn</h3>
+            <p>Systems programming language and compiler SDK powering the entire 17robots toolchain with arenas, race/memory checkers, and zero-runtime binaries.</p>
+            <span class="meta">dyn check &middot; dyn test &middot; dyn build</span>
+          </a>
+
+          <a class="card" href="https://github.com/17robots/kit">
+            <div class="card-top"><span class="badge">Shared Core</span><span class="arrow">&rarr;</span></div>
+            <h3>kit</h3>
+            <p>Shared Dyn packages (signed <code>self-update</code>, Ed25519 release verification, <code>schemas</code> installer, docs site generator, libpq PostgreSQL/TLS) and reusable release workflows.</p>
+            <span class="meta">github.com/17robots/kit</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-fits" class="band alt">
+      <div class="inner">
+        <h2>Start Small, Scale Cleanly</h2>
+        <p class="sub">Every tool works standalone. When you run the full stack together, give each layer one clear owner:</p>
+        <pre class="flow">git push / PR merge
+   │
+   ▼
+  deck   ──▶  1. tests &amp; runs `draw build` (signed OCI + SBOM)
+         ──▶  2. runs `dam project apply` (AWS / GCP / DO cells, `dial`, `door`)
+         ──▶  3. runs `desk federation rollout --set-image ...` (progressive waves + auto-rollback)
+
+Operators connect privately through `door` (JIT approval + audit) — zero public SSH.
+Workloads pull runtime credentials from `dial://...` — zero plaintext secrets in git or state.</pre>
+      </div>
+    </section>
+
+    <section id="verify" class="band">
+      <div class="inner">
+        <h2>Signed Releases &amp; Build Provenance</h2>
+        <p class="sub">Every release publishes <code>SHA256SUMS.txt</code>, an Ed25519 minisign signature (key <code>13081604649E754A</code>), a CycloneDX SBOM, and Sigstore build provenance attestations.</p>
+        <pre class="flow">minisign -Vm SHA256SUMS.txt -P RWRKdZ5kBBYIE4uzvPmLWJJbB97SPP7NxGiTYpUy3BJaouSl7H5vx/ix
+sha256sum -c --ignore-missing SHA256SUMS.txt
+gh attestation verify TOOL-VERSION-linux-x86_64.tar.gz -R 17robots/TOOL \
+  --signer-workflow 17robots/kit/.github/workflows/release.yml</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="inner">
+      <p>&copy; 2026 17robots &middot; Open source under the MIT License &middot; <a href="https://github.com/17robots">github.com/17robots</a></p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var order = ["light", "warm", "dark"];
+      var btn = document.getElementById("theme-btn");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.dataset.theme || "light";
+        var next = order[(order.indexOf(cur) + 1) % order.length];
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem("dcf-theme", next); } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>
