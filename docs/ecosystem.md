@@ -4,12 +4,13 @@
 
 Every project shares the same priorities: small native binaries, explicit memory and error handling, zero external runtime dependencies, schema-validated configuration, and reproducible signed releases.
 
-## Language & Configuration
+## Language, Config & Editors
 
 | Project | Role | Replaces | Links |
 | :--- | :--- | :--- | :--- |
 | **Dyn** | Native systems programming language, compiler, and SDK with arenas, race/memory checks, and zero-runtime output | C / Zig / Go for small static tools | [Docs](https://17robots.github.io/dyn/) · [GitHub](https://github.com/17robots/dyn) |
 | **DCF** | Strict, typed configuration language with schemas, units (`512MiB`, `30s`), `use`/`extend` composition, and a built-in LSP | YAML / HCL / TOML | [Docs](https://17robots.github.io/dcf/) · [GitHub](https://github.com/17robots/dcf) |
+| **Dyn Editors** | Official editor extensions and Tree-sitter grammars (`tree-sitter-dyn`, `tree-sitter-dcf`) for VS Code, Zed, Helix, Neovim & Sublime Text | Manual syntax setup | [GitHub](https://github.com/17robots/dyn-editors) |
 
 ## Infrastructure & Delivery Stack
 
@@ -28,12 +29,5 @@ Each infrastructure tool works standalone on day one and composes cleanly throug
 
 | Project | Role | Highlights | Links |
 | :--- | :--- | :--- | :--- |
-| **Trackr** | Fast, local-first, page-based workspace engine and desktop app | Unified text/canvas/collection pages, multi-vault sync, AI MCP server, Dyn core + SolidJS 2.0 UI | [GitHub](https://github.com/17robots/trackr) |
-| **DNA** | Native modal code editor written in Dyn (experimental preview) | OpenGL Wayland/X11 GUI & `--tui` terminal mode, built-in Helix & Vim keymaps, LSP, git/`jj` diffs | [GitHub](https://github.com/17robots/dna) |
-
-## Shared Libraries & Editor Support
-
-| Project | Role | Highlights | Links |
-| :--- | :--- | :--- | :--- |
-| **Kit** | Shared Dyn packages and reusable GitHub release workflows | Signed `self-update`, Ed25519 verification, `schemas` installer, `kit/site` static site generator, libpq/TLS | [GitHub](https://github.com/17robots/kit) |
-| **Dyn Editors** | Official editor extensions and Tree-sitter grammars | VS Code, Zed, Helix, Neovim & Sublime Text support plus `tree-sitter-dyn` and `tree-sitter-dcf` | [GitHub](https://github.com/17robots/dyn-editors) |
+| **Trackr** | Fast, local-first, page-based workspace engine and desktop app (private preview) | Unified text/canvas/collection pages, multi-vault sync, AI MCP server, Dyn core + SolidJS 2.0 UI | [Overview](apps.md#trackr) |
+| **DNA** | Native modal code editor written in Dyn (experimental preview) | OpenGL Wayland/X11 GUI & `--tui` terminal mode, built-in Helix & Vim keymaps, LSP, git/`jj` diffs | [Docs](https://17robots.github.io/dna/) · [GitHub](https://github.com/17robots/dna) |

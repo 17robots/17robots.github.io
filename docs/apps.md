@@ -2,7 +2,7 @@
 
 Beyond infrastructure tooling, 17robots builds the language foundation and native desktop/terminal applications that power daily development and knowledge work.
 
-## Dyn — Explicit Systems Language
+## Dyn
 
 [Dyn](https://17robots.github.io/dyn/) is the compiled systems programming language behind every 17robots tool. It favors explicitness, fast compilation, and predictable memory lifetimes without hidden runtimes or garbage collection pauses.
 
@@ -26,7 +26,7 @@ Key capabilities:
 - **Zero-dependency binaries:** Ordinary Dyn standard library (`core/`, `heap/`, `std/`) compiles cleanly into compact single executables.
 - **Vendored dependencies:** Explicit `dyn.dcf` + `dyn get` locking with no external package registry required.
 
-## DCF — Typed Configuration with LSP
+## DCF
 
 [DCF](https://17robots.github.io/dcf/) is a small, strict configuration language shared across the entire 17robots ecosystem. Every tool installs its own schemas via `<tool> schemas`, enabling instant hover docs, validation, and autocomplete in any LSP-capable editor with a single top-of-file annotation:
 
@@ -37,9 +37,9 @@ timeout = 30s
 memory = 512MiB
 ```
 
-## Trackr — Local-First Workspace Engine
+## Trackr
 
-[Trackr](https://github.com/17robots/trackr) is a fast, local-first, page-based workspace engine written in Dyn with a swappable SolidJS 2.0 web client and a self-contained native desktop application (`trackr-desktop`).
+Trackr *(private preview)* is a fast, local-first, page-based workspace engine written in Dyn with a swappable SolidJS 2.0 web client and a self-contained native desktop application (`trackr-desktop`).
 
 - **Pure-Dyn Core (`core/`):** Owns workspaces, DCF-backed models, unified pages (text, canvas, and collection views with multi-column block rows), typed + ad-hoc properties, global collection queries, and an append-only `events_log`.
 - **Single-Binary Desktop & Server:** `trackr-desktop` embeds both the multi-worker Dyn HTTP server and built web UI into one native executable (GTK/WebKitGTK on Linux, Cocoa/WKWebView on macOS, Win32/WebView2 on Windows).
@@ -52,9 +52,9 @@ trackr init personal.trackr --name "Personal"
 trackr serve personal.trackr --port 7331
 ```
 
-## DNA — Native Modal Code Editor
+## DNA
 
-[DNA](https://github.com/17robots/dna) is an experimental native modal editor written in Dyn with zero web runtime.
+[DNA](https://17robots.github.io/dna/) ([GitHub](https://github.com/17robots/dna)) is an experimental native modal editor written in Dyn with zero web runtime.
 
 - **Dual Frontends:** Hardware-accelerated OpenGL desktop window (Wayland or X11) and terminal UI (`dna --tui`).
 - **Helix & Vim Keymaps:** Switchable built-in Helix-style and Vim keymaps, space leader menus, smartcase project search, and replace preview.
@@ -65,7 +65,6 @@ mise use -g 'github:17robots/dna[prerelease=true,strip_components=1,bin_path=.]@
 dna path/to/project
 ```
 
-## Kit & Editor Integrations
+## Editor Integrations
 
-- **[Kit](https://github.com/17robots/kit):** Shared Dyn libraries for signed `self-update`, Ed25519 release verification, `schemas` installation, `kit/site` static site generation, and libpq PostgreSQL/TLS, plus reusable GitHub Actions release workflows.
 - **[Dyn Editors](https://github.com/17robots/dyn-editors):** Official language support for VS Code, Zed, Helix, Neovim, and Sublime Text backed by [tree-sitter-dyn](https://github.com/17robots/tree-sitter-dyn) and [tree-sitter-dcf](https://github.com/17robots/tree-sitter-dcf).

@@ -616,6 +616,52 @@ a:hover { text-decoration-thickness: 1.5px; }
 .personal-foot a { color: var(--fg-soft); }
 .personal-foot a:hover { color: var(--accent); }
 
+.notes-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.notes-list li { border-bottom: 1px solid var(--line); }
+.notes-list a {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.25rem 1.25rem;
+  align-items: baseline;
+  padding: 1rem 0.25rem;
+  color: var(--fg);
+  text-decoration: none;
+  transition: background 0.12s;
+}
+.notes-list a:hover { background: var(--bg-side); text-decoration: none; }
+.notes-list a:hover strong { color: var(--accent); }
+.notes-list time { color: var(--fg-faint); font: 500 0.82rem/1.4 var(--mono); }
+.note-entry { display: flex; flex-direction: column; gap: 0.2rem; }
+.note-entry strong { font-size: 1rem; font-weight: 650; transition: color 0.12s; }
+.note-entry span { color: var(--fg-soft); font-size: 0.92rem; line-height: 1.5; }
+
+.note-article h1 {
+  margin: 0 0 1.4rem;
+  font-family: var(--serif);
+  font-size: clamp(2rem, 4.5vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+.note-article .bio-eyebrow a { color: var(--fg-soft); text-decoration: none; }
+.note-article .bio-eyebrow a:hover { color: var(--accent); }
+.note-body p { margin: 0 0 1.1rem; color: var(--fg-soft); font-size: 1.01rem; line-height: 1.72; }
+.note-body h2 { margin: 2rem 0 0.75rem; font-family: var(--serif); font-size: 1.32rem; }
+.note-body h3 { margin: 1.5rem 0 0.55rem; font-size: 1.08rem; }
+.note-body ul { margin: 0 0 1.1rem; padding-left: 1.35rem; color: var(--fg-soft); }
+.note-body li { margin: 0.3rem 0; }
+.note-body blockquote {
+  margin: 0 0 1.1rem;
+  padding: 0.5rem 1rem;
+  border-left: 2px solid var(--accent);
+  color: var(--fg-soft);
+}
+
 /* ------------------------------------------------------------ frame --- */
 
 .frame {
@@ -1477,7 +1523,7 @@ tr:last-child td { border-bottom: 0; }
   .search-foot span { display: none; }
   .main { padding: 1.2rem 1rem 2.5rem; }
   .personal-main { padding: 2.75rem 1.15rem 2.5rem; }
-  .now-list li, .work-list a { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
+  .now-list li, .work-list a, .notes-list a { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
   .band { padding: 2.75rem 1rem; }
   .tool-grid, .start-grid, .domain-grid, .foot-grid, .arch-flow, .arch-pair, .arch-foundations { grid-template-columns: minmax(0, 1fr); }
   .pager { grid-template-columns: minmax(0, 1fr); }

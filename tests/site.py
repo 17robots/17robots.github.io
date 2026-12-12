@@ -22,8 +22,7 @@ EXPECTED_TOOLS = (
     "https://17robots.github.io/dial/",
     "https://17robots.github.io/door/",
     "https://17robots.github.io/deck/",
-    "https://github.com/17robots/trackr",
-    "https://github.com/17robots/dna",
+    "https://17robots.github.io/dna/",
     "https://github.com/17robots/dyn-editors",
 )
 
@@ -130,9 +129,15 @@ def main():
                     if frag and frag not in p.ids:
                         errors.append(f"{rel}: missing local anchor #{frag}")
                     continue
-                resolved = posixpath.normpath(posixpath.join(base_dir, target))
-                if target.endswith("/"):
-                    resolved = posixpath.join(resolved, "index.html")
+                if href.startswith("/"):
+                    target_abs = href.lstrip("/")
+                    resolved = posixpath.normpath(target_abs) if target_abs else "index.html"
+                    if href.endswith("/"):
+                        resolved = posixpath.join(resolved, "index.html") if target_abs else "index.html"
+                else:
+                    resolved = posixpath.normpath(posixpath.join(base_dir, target))
+                    if target.endswith("/"):
+                        resolved = posixpath.join(resolved, "index.html")
                 full = out_dir / resolved
                 if not full.is_file():
                     errors.append(f"{rel}: broken link {href} -> {resolved}")
@@ -186,9 +191,9 @@ def main():
                 elif frag and frag not in inspectors[target_page].ids:
                     errors.append(f"search.json entry {idx} ({title}): missing anchor #{frag} in {target_page}")
 
-        for asset in ("site.css", "site.js", "favicon.svg"):
+        for asset in ("site.css", "site.js", "favicon.svg", "feed.xml", "sitemap.xml", "robots.txt", "404.html", "notes/index.html"):
             if not (out_dir / asset).is_file():
-                errors.append(f"missing copied asset {asset}")
+                errors.append(f"missing generated file {asset}")
 
         if errors:
             for e in errors:

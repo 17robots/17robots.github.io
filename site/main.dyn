@@ -24,8 +24,9 @@ const HeroAppsSample: []const u8 = "# Native daily-driver apps built with the sa
 
 const VerifySnippet: []const u8 = "# Ed25519 key 13081604649E754A\nminisign -Vm SHA256SUMS.txt \\\n  -P RWRKdZ5kBBYIE4uzvPmLWJJbB97SPP7NxGiTYpUy3BJaouSl7H5vx/ix\nsha256sum -c --ignore-missing SHA256SUMS.txt\ngh attestation verify TOOL-VERSION-linux-x86_64.tar.gz -R 17robots/TOOL \\\n  --signer-workflow 17robots/kit/.github/workflows/release.yml\n"
 
-const TopTabs: [3]kitsite.NavLink = [
+const TopTabs: [4]kitsite.NavLink = [
   kitsite.NavLink{ href: "tools/", label: "Tools", section: "tools" },
+  kitsite.NavLink{ href: "notes/", label: "Notes", section: "notes" },
   kitsite.NavLink{ href: "docs/ecosystem.html", label: "Guides", section: "guide" },
   kitsite.NavLink{ href: "docs/verification.html", label: "Verify", section: "reference" },
 ]
@@ -48,6 +49,8 @@ fn render_project_card(o: *kitsite.Out, p: *const Project) {
   if primary_href.len == 0 {
     primary_href = p.repo_url
     primary_label = "GitHub"
+  } else if p.repo_url.len == 0 {
+    primary_label = "Overview"
   }
 
   kitsite.raw(o, "<article class=\"tool-card\" data-cat=\"")
@@ -71,10 +74,12 @@ fn render_project_card(o: *kitsite.Out, p: *const Project) {
   kitsite.raw(o, "\">")
   kitsite.text(o, primary_label)
   kitsite.raw(o, " &#8594;</a>")
-  if p.docs_url.len > 0 {
+  if p.docs_url.len > 0 && p.repo_url.len > 0 {
     kitsite.raw(o, "<a class=\"tool-secondary\" href=\"")
     kitsite.text(o, p.repo_url)
     kitsite.raw(o, "\">GitHub &#8599;</a>")
+  } else if p.repo_url.len == 0 {
+    kitsite.raw(o, "<span class=\"tool-secondary\">Private repo</span>")
   }
   kitsite.raw(o, "\n</div>\n</div>\n</article>\n")
 }
@@ -122,20 +127,22 @@ fn render_tools_footer(o: *kitsite.Out, prefix: []const u8) {
   kitsite.text(o, prefix)
   kitsite.raw(o, "tools/\">All Tools &amp; Stack</a></li><li><a href=\"")
   kitsite.text(o, prefix)
-  kitsite.raw(o, "docs/apps.html\">Apps &amp; Editors</a></li><li><a href=\"")
+  kitsite.raw(o, "notes/\">Notes</a></li><li><a href=\"")
   kitsite.text(o, prefix)
   kitsite.raw(o, "docs/ecosystem.html\">Ecosystem map</a></li><li><a href=\"")
   kitsite.text(o, prefix)
-  kitsite.raw(o, "docs/site-generator.html\">Dyn site generator</a></li></ul></div>\n")
+  kitsite.raw(o, "feed.xml\">Atom feed</a></li></ul></div>\n")
   kitsite.raw(o, "<div class=\"foot-col\"><h4>Infrastructure</h4><ul><li><a href=\"https://17robots.github.io/draw/\">Draw &mdash; Images</a></li><li><a href=\"https://17robots.github.io/dam/\">Dam &mdash; Cloud IaC</a></li><li><a href=\"https://17robots.github.io/desk/\">Desk &mdash; Orchestrator</a></li><li><a href=\"https://17robots.github.io/dial/\">Dial &mdash; Secrets &amp; PKI</a></li><li><a href=\"https://17robots.github.io/door/\">Door &mdash; Zero-Trust Access</a></li><li><a href=\"https://17robots.github.io/deck/\">Deck &mdash; Runner &amp; Pipelines</a></li></ul></div>\n")
-  kitsite.raw(o, "<div class=\"foot-col\"><h4>Language &amp; Apps</h4><ul><li><a href=\"https://17robots.github.io/dyn/\">Dyn &mdash; Systems Language</a></li><li><a href=\"https://17robots.github.io/dcf/\">DCF &mdash; Typed Config</a></li><li><a href=\"https://github.com/17robots/trackr\">Trackr &mdash; Workspaces</a></li><li><a href=\"https://github.com/17robots/dna\">DNA &mdash; Modal Editor</a></li><li><a href=\"https://github.com/17robots/dyn-editors\">Dyn Editors &amp; Grammars</a></li></ul></div>\n")
+  kitsite.raw(o, "<div class=\"foot-col\"><h4>Language &amp; Apps</h4><ul><li><a href=\"https://17robots.github.io/dyn/\">Dyn &mdash; Systems Language</a></li><li><a href=\"https://17robots.github.io/dcf/\">DCF &mdash; Typed Config</a></li><li><a href=\"")
+  kitsite.text(o, prefix)
+  kitsite.raw(o, "docs/apps.html#trackr\">Trackr &mdash; Workspaces (Private)</a></li><li><a href=\"https://17robots.github.io/dna/\">DNA &mdash; Modal Editor</a></li><li><a href=\"https://github.com/17robots/dyn-editors\">Dyn Editors &amp; Grammars</a></li></ul></div>\n")
   kitsite.raw(o, "</div>\n</div></div>\n</body>\n</html>\n")
 }
 
 // Renders /tools/index.html — the complete interactive tools & stack hub.
 fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) {
   prefix := "../"
-  kitsite.head(o, prefix, "Tools — 17robots", ToolsTagline)
+  hub_head(o, prefix, "Tools — 17robots", ToolsTagline, "/tools/")
   kitsite.raw(o, "<body class=\"home\">\n")
   kitsite.top_bar(o, site.cfg, prefix, "tools", false)
   kitsite.raw(o, "<main id=\"dcf-content\">\n")
@@ -198,7 +205,7 @@ fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) {
   start_card(o, "start-dcf", "Tired of YAML & HCL typos?", "Start with DCF", "Drop schema-checked configs with units (512MiB, 30s) and instant LSP autocomplete into any project.", "mise use -g github:17robots/dcf", "https://17robots.github.io/dcf/", "Explore DCF")
   start_card(o, "start-deck", "Outgrowing just & CI glue?", "Start with Deck", "Run typed recipes locally like just, then promote the exact same deck.dcf to a gated server with approvals.", "mise use -g github:17robots/deck", "https://17robots.github.io/deck/", "Explore Deck")
   start_card(o, "start-door", "Want zero public SSH ports?", "Start with Door", "Dial outbound connectors from private homelabs or cloud VPCs for JIT-approved SSH, Postgres & HTTP tunnels.", "mise use -g github:17robots/door", "https://17robots.github.io/door/", "Explore Door")
-  start_card(o, "start-trackr", "Want a fast local-first workspace?", "Start with Trackr", "Single-binary desktop & server vault with text, canvas & collection views, offline sync, and an AI MCP server.", "mise use -g github:17robots/trackr", "https://github.com/17robots/trackr", "Explore Trackr")
+  start_card(o, "start-trackr", "Want a fast local-first workspace?", "Trackr (Private Preview)", "Single-binary desktop & server vault with text, canvas & collection views, offline sync, and an AI MCP server.", "trackr serve ~/Trackr --port 7331", "../docs/apps.html#trackr", "Read overview")
   kitsite.raw(o, "</div>\n</div>\n</section>\n")
 
   // Matte charcoal principles band
@@ -230,8 +237,8 @@ fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) {
   kitsite.raw(o, "<div class=\"arch-tier\">\n<p class=\"arch-label\">Foundation &amp; Daily Drivers &middot; Language, Config, Editor &amp; Workspaces</p>\n<div class=\"arch-foundations\">\n")
   arch_node(o, "https://17robots.github.io/dyn/", "Language", "Dyn", "Systems compiler & SDK")
   arch_node(o, "https://17robots.github.io/dcf/", "Config", "DCF", "Schemas, units & LSP")
-  arch_node(o, "https://github.com/17robots/dna", "Editor", "DNA", "Native GUI + TUI modal editor")
-  arch_node(o, "https://github.com/17robots/trackr", "Workspaces", "Trackr", "Local-first pages, sync & MCP")
+  arch_node(o, "https://17robots.github.io/dna/", "Editor", "DNA", "Native GUI + TUI modal editor")
+  arch_node(o, "../docs/apps.html#trackr", "Workspaces", "Trackr", "Local-first pages, sync & MCP (private)")
   kitsite.raw(o, "</div>\n</div>\n")
 
   kitsite.raw(o, "</div>\n</div>\n</section>\n")
@@ -270,22 +277,23 @@ fn write_tools_page(site: *const kitsite.Site) {
 
 // Renders /index.html — Matthew Dray's personal front page.
 fn render_home(o: *kitsite.Out, site: *const kitsite.Site) {
-  // Emit /tools/index.html alongside /index.html.
+  // Emit /tools/index.html, /notes/, /feed.xml, /404.html, /sitemap.xml, and /robots.txt.
   write_tools_page(site)
+  write_notes_and_extras(site)
 
-  kitsite.head(o, "", "Matthew Dray — 17robots", HomeTagline)
+  hub_head(o, "", "Matthew Dray — 17robots", HomeTagline, "/")
   kitsite.raw(o, "<body class=\"home personal\">\n")
   kitsite.top_bar(o, site.cfg, "", "", false)
   kitsite.raw(o, "<main id=\"dcf-content\" class=\"personal-main\">\n")
 
   // Personal intro
-  kitsite.raw(o, "<section class=\"bio-section bio-intro\">\n<p class=\"bio-eyebrow\">Matthew Dray &middot; Ohio &middot; @17robots</p>\n<h1>Hi, I&rsquo;m Matthew.</h1>\n<p class=\"bio-motto\">&ldquo;Yell at the computer, not the rubber duck.&rdquo;</p>\n<div class=\"bio-prose\">\n<p>I&rsquo;m a developer based in Ohio, going by <strong>17robots</strong> online. I like building small, fast, native software from scratch &mdash; languages, developer tools, self-hosted setups, and whatever else catches my interest. Just making things.</p>\n</div>\n<nav class=\"bio-links\" aria-label=\"Links\">\n<a class=\"primary-link\" href=\"tools/\">Tools &amp; Stack &#8594;</a>\n<a href=\"https://github.com/17robots\">GitHub &#8599;</a>\n<a href=\"https://x.com/_17robots\">X (@_17robots) &#8599;</a>\n<a href=\"docs/ecosystem.html\">Guides</a>\n</nav>\n</section>\n")
+  kitsite.raw(o, "<section class=\"bio-section bio-intro\">\n<p class=\"bio-eyebrow\">Matthew Dray &middot; Ohio &middot; @17robots</p>\n<h1>Hi, I&rsquo;m Matthew.</h1>\n<p class=\"bio-motto\">&ldquo;Yell at the computer, not the rubber duck.&rdquo;</p>\n<div class=\"bio-prose\">\n<p>I&rsquo;m a developer based in Ohio, going by <strong>17robots</strong> online. I like building small, fast, native software from scratch &mdash; languages, developer tools, self-hosted setups, and whatever else catches my interest. Just making things.</p>\n</div>\n<nav class=\"bio-links\" aria-label=\"Links\">\n<a class=\"primary-link\" href=\"tools/\">Tools &amp; Stack &#8594;</a>\n<a href=\"notes/\">Notes</a>\n<a href=\"https://github.com/17robots\">GitHub &#8599;</a>\n<a href=\"https://x.com/_17robots\">X (@_17robots) &#8599;</a>\n<a href=\"docs/ecosystem.html\">Guides</a>\n</nav>\n</section>\n")
 
   // Now / What I'm into
   kitsite.raw(o, "<section class=\"bio-section\">\n<h2>What I&rsquo;m into right now</h2>\n<ul class=\"now-list\">\n")
   kitsite.raw(o, "<li><span class=\"now-k\">Languages &amp; compilers</span><span class=\"now-v\">Building <a href=\"https://17robots.github.io/dyn/\">Dyn</a> and <a href=\"https://17robots.github.io/dcf/\">DCF</a> &mdash; chasing explicit memory lifetimes, clean tooling, and zero-runtime binaries that are a joy to write in.</span></li>\n")
   kitsite.raw(o, "<li><span class=\"now-k\">Homelab &amp; infrastructure</span><span class=\"now-v\">Running small zero-inbound setups and replacing Dockerfiles, Terraform, Kubernetes, and Vault glue with cohesive single-binary tools (<a href=\"tools/\">full list on the Tools page</a>).</span></li>\n")
-  kitsite.raw(o, "<li><span class=\"now-k\">Local-first apps</span><span class=\"now-v\">Working on <a href=\"https://github.com/17robots/trackr\">Trackr</a> for fast local-first notes and workspaces, and <a href=\"https://github.com/17robots/dna\">DNA</a>, a native OpenGL &amp; terminal modal editor with Helix and Vim keymaps.</span></li>\n")
+  kitsite.raw(o, "<li><span class=\"now-k\">Local-first apps</span><span class=\"now-v\">Working on <a href=\"docs/apps.html#trackr\">Trackr</a> for fast local-first notes and workspaces, and <a href=\"https://17robots.github.io/dna/\">DNA</a>, a native OpenGL &amp; terminal modal editor with Helix and Vim keymaps.</span></li>\n")
   kitsite.raw(o, "<li><span class=\"now-k\">Tinkering</span><span class=\"now-v\">Linux setups, Nix, editor ergonomics, game mods, and whatever weekend rabbit hole refuses to leave my head until it compiles.</span></li>\n")
   kitsite.raw(o, "</ul>\n</section>\n")
 
@@ -294,11 +302,11 @@ fn render_home(o: *kitsite.Out, site: *const kitsite.Site) {
   kitsite.raw(o, "<li><a href=\"https://17robots.github.io/dyn/\"><strong>Dyn</strong><span>Explicit native systems programming language &amp; compiler SDK</span></a></li>\n")
   kitsite.raw(o, "<li><a href=\"https://17robots.github.io/dcf/\"><strong>DCF</strong><span>Typed configuration language with schemas, units, and LSP</span></a></li>\n")
   kitsite.raw(o, "<li><a href=\"tools/\"><strong>The Infrastructure Stack</strong><span>Draw, Dam, Desk, Dial, Door, and Deck &mdash; signed single binaries</span></a></li>\n")
-  kitsite.raw(o, "<li><a href=\"https://github.com/17robots/trackr\"><strong>Trackr</strong><span>Local-first workspace engine, native desktop app, and AI MCP server</span></a></li>\n")
-  kitsite.raw(o, "<li><a href=\"https://github.com/17robots/dna\"><strong>DNA</strong><span>Native modal code editor for desktop (OpenGL) and terminal</span></a></li>\n")
+  kitsite.raw(o, "<li><a href=\"docs/apps.html#trackr\"><strong>Trackr</strong><span>Local-first workspace engine, native desktop app, and AI MCP server (private preview)</span></a></li>\n")
+  kitsite.raw(o, "<li><a href=\"https://17robots.github.io/dna/\"><strong>DNA</strong><span>Native modal code editor for desktop (OpenGL) and terminal</span></a></li>\n")
   kitsite.raw(o, "</ul>\n</section>\n")
 
-  kitsite.raw(o, "</main>\n<footer class=\"personal-foot\">\n<div class=\"personal-foot-inner\">\n<span>Matthew Dray &middot; Ohio</span>\n<span>MIT open source &middot; <a href=\"docs/site-generator.html\">Site generated in Dyn</a></span>\n</div>\n</footer>\n</body>\n</html>\n")
+  write_personal_footer(o, "")
 }
 
 fn main() i32 {

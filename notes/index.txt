@@ -1,0 +1,2 @@
+// Notes manifest: slug | YYYY-MM-DD | Title | Summary (newest first)
+hello-world | 2026-12-12 | Hello, world | A small home on the web, generated from scratch in Dyn.
