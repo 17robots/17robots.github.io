@@ -11,7 +11,7 @@ use "std/console"
 use "std/fs"
 use kitsite "../deps/kit/site"
 
-const HomeTagline: []const u8 = "Matthew Dray (17robots) in Akron, OH — yell at the computer, not the rubber duck. Making native software, languages, homelab tools, and local-first apps."
+const HomeTagline: []const u8 = "Matthew Dray (17robots) in Ohio — yell at the computer, not the rubber duck. Making native software, languages, homelab tools, and local-first apps."
 const ToolsTagline: []const u8 = "Native systems tools, typed infrastructure primitives, and local-first apps written in Dyn and configured with DCF — zero external runtimes, signed single binaries."
 
 const HeroDynSample: []const u8 = "// Zero-runtime native tooling in Dyn\nuse \"heap/mem\"\nuse \"std/console\"\nuse \"std/fs\"\n\nfn main() i32 {\n  arena := mem.arena_alloc(0)\n  defer mem.arena_release(arena)\n\n  manifest := fs.read_all(arena, \"stack.dcf\", 64 * mem.KiB) catch {\n    console.eprintln(\"failed to read stack.dcf\")\n    return 1\n  }\n  console.println(\"loaded {} bytes\", manifest.len)\n  return 0\n}\n"
@@ -281,7 +281,7 @@ fn render_home(o: *kitsite.Out, site: *const kitsite.Site) {
   kitsite.raw(o, "<main id=\"dcf-content\" class=\"personal-main\">\n")
 
   // Personal intro
-  kitsite.raw(o, "<section class=\"bio-section bio-intro\">\n<p class=\"bio-eyebrow\">Matthew Dray &middot; Akron, OH &middot; @17robots</p>\n<h1>Hi, I&rsquo;m Matthew.</h1>\n<p class=\"bio-motto\">&ldquo;Yell at the computer, not the rubber duck.&rdquo;</p>\n<div class=\"bio-prose\">\n<p>I&rsquo;m a developer based in Akron, Ohio, going by <strong>17robots</strong> online. I like building small, fast, native software from scratch &mdash; languages, developer tools, self-hosted setups, and whatever else catches my interest. Just making things.</p>\n</div>\n<nav class=\"bio-links\" aria-label=\"Links\">\n<a class=\"primary-link\" href=\"tools/\">Tools &amp; Stack &#8594;</a>\n<a href=\"https://github.com/17robots\">GitHub &#8599;</a>\n<a href=\"https://x.com/_17robots\">X (@_17robots) &#8599;</a>\n<a href=\"docs/ecosystem.html\">Guides</a>\n</nav>\n</section>\n")
+  kitsite.raw(o, "<section class=\"bio-section bio-intro\">\n<p class=\"bio-eyebrow\">Matthew Dray &middot; Ohio &middot; @17robots</p>\n<h1>Hi, I&rsquo;m Matthew.</h1>\n<p class=\"bio-motto\">&ldquo;Yell at the computer, not the rubber duck.&rdquo;</p>\n<div class=\"bio-prose\">\n<p>I&rsquo;m a developer based in Ohio, going by <strong>17robots</strong> online. I like building small, fast, native software from scratch &mdash; languages, developer tools, self-hosted setups, and whatever else catches my interest. Just making things.</p>\n</div>\n<nav class=\"bio-links\" aria-label=\"Links\">\n<a class=\"primary-link\" href=\"tools/\">Tools &amp; Stack &#8594;</a>\n<a href=\"https://github.com/17robots\">GitHub &#8599;</a>\n<a href=\"https://x.com/_17robots\">X (@_17robots) &#8599;</a>\n<a href=\"docs/ecosystem.html\">Guides</a>\n</nav>\n</section>\n")
 
   // Now / What I'm into
   kitsite.raw(o, "<section class=\"bio-section\">\n<h2>What I&rsquo;m into right now</h2>\n<ul class=\"now-list\">\n")
@@ -300,7 +300,7 @@ fn render_home(o: *kitsite.Out, site: *const kitsite.Site) {
   kitsite.raw(o, "<li><a href=\"https://github.com/17robots/dna\"><strong>DNA</strong><span>Native modal code editor for desktop (OpenGL) and terminal</span></a></li>\n")
   kitsite.raw(o, "</ul>\n</section>\n")
 
-  kitsite.raw(o, "</main>\n<footer class=\"personal-foot\">\n<div class=\"personal-foot-inner\">\n<span>Matthew Dray &middot; Akron, OH</span>\n<span>MIT open source &middot; <a href=\"docs/site-generator.html\">Site generated in Dyn</a></span>\n</div>\n</footer>\n</body>\n</html>\n")
+  kitsite.raw(o, "</main>\n<footer class=\"personal-foot\">\n<div class=\"personal-foot-inner\">\n<span>Matthew Dray &middot; Ohio</span>\n<span>MIT open source &middot; <a href=\"docs/site-generator.html\">Site generated in Dyn</a></span>\n</div>\n</footer>\n</body>\n</html>\n")
 }
 
 fn main() i32 {
