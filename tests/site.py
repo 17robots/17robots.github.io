@@ -144,8 +144,10 @@ def main():
         index_html = (out_dir / "index.html").read_text(encoding="utf-8")
         if 'href="tools/"' not in index_html:
             errors.append("index.html: missing link to tools/ page")
-        if inspectors["index.html"].tool_cards < 4:
-            errors.append(f"index.html: expected featured project cards, got {inspectors['index.html'].tool_cards}")
+        if "Matthew" not in index_html:
+            errors.append("index.html: missing personal intro")
+        if "https://x.com/_17robots" not in index_html:
+            errors.append("index.html: missing X link")
 
         tools_rel = "tools/index.html"
         if tools_rel not in inspectors:
