@@ -128,7 +128,7 @@ fn render_tools_footer(o: *kitsite.Out, prefix: []const u8) {
   kitsite.text(o, prefix)
   kitsite.raw(o, "docs/site-generator.html\">Dyn site generator</a></li></ul></div>\n")
   kitsite.raw(o, "<div class=\"foot-col\"><h4>Infrastructure</h4><ul><li><a href=\"https://17robots.github.io/draw/\">Draw &mdash; Images</a></li><li><a href=\"https://17robots.github.io/dam/\">Dam &mdash; Cloud IaC</a></li><li><a href=\"https://17robots.github.io/desk/\">Desk &mdash; Orchestrator</a></li><li><a href=\"https://17robots.github.io/dial/\">Dial &mdash; Secrets &amp; PKI</a></li><li><a href=\"https://17robots.github.io/door/\">Door &mdash; Zero-Trust Access</a></li><li><a href=\"https://17robots.github.io/deck/\">Deck &mdash; Runner &amp; Pipelines</a></li></ul></div>\n")
-  kitsite.raw(o, "<div class=\"foot-col\"><h4>Language &amp; Apps</h4><ul><li><a href=\"https://17robots.github.io/dyn/\">Dyn &mdash; Systems Language</a></li><li><a href=\"https://17robots.github.io/dcf/\">DCF &mdash; Typed Config</a></li><li><a href=\"https://github.com/17robots/trackr\">Trackr &mdash; Workspaces</a></li><li><a href=\"https://github.com/17robots/dna\">DNA &mdash; Modal Editor</a></li><li><a href=\"https://github.com/17robots/kit\">Kit &mdash; Shared Core</a></li><li><a href=\"https://github.com/17robots/dyn-editors\">Dyn Editors &amp; Grammars</a></li></ul></div>\n")
+  kitsite.raw(o, "<div class=\"foot-col\"><h4>Language &amp; Apps</h4><ul><li><a href=\"https://17robots.github.io/dyn/\">Dyn &mdash; Systems Language</a></li><li><a href=\"https://17robots.github.io/dcf/\">DCF &mdash; Typed Config</a></li><li><a href=\"https://github.com/17robots/trackr\">Trackr &mdash; Workspaces</a></li><li><a href=\"https://github.com/17robots/dna\">DNA &mdash; Modal Editor</a></li><li><a href=\"https://github.com/17robots/dyn-editors\">Dyn Editors &amp; Grammars</a></li></ul></div>\n")
   kitsite.raw(o, "</div>\n</div></div>\n</body>\n</html>\n")
 }
 
@@ -141,7 +141,7 @@ fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) {
   kitsite.raw(o, "<main id=\"dcf-content\">\n")
 
   // Hero band
-  kitsite.raw(o, "<section class=\"band band-hero\">\n<div class=\"band-inner hero\">\n<div class=\"pitch\">\n<a class=\"release-pill\" href=\"../docs/ecosystem.html\"><span class=\"dot\" aria-hidden=\"true\"></span><span>12 Native Projects</span><span class=\"sep\" aria-hidden=\"true\">&#183;</span><span>Pure Dyn &#183; Typed DCF &#8594;</span></a>\n<h1>Native software, built from the language up.</h1>\n<p class=\"lead\">")
+  kitsite.raw(o, "<section class=\"band band-hero\">\n<div class=\"band-inner hero\">\n<div class=\"pitch\">\n<a class=\"release-pill\" href=\"../docs/ecosystem.html\"><span class=\"dot\" aria-hidden=\"true\"></span><span>11 Native Projects</span><span class=\"sep\" aria-hidden=\"true\">&#183;</span><span>Pure Dyn &#183; Typed DCF &#8594;</span></a>\n<h1>Native software, built from the language up.</h1>\n<p class=\"lead\">")
   kitsite.text(o, ToolsTagline)
   kitsite.raw(o, "</p>\n<p class=\"actions\"><a class=\"button primary\" href=\"#projects\">Explore All Tools</a><a class=\"button\" href=\"../docs/stack.html\">How It Fits</a><a class=\"button\" href=\"../docs/install.html\">Install Guide</a></p>\n")
   kitsite.raw(o, "<div class=\"hero-install\">\n<div class=\"install-box\"><span class=\"prompt\" aria-hidden=\"true\">$</span><code id=\"hub-install-cmd\">mise use -g github:17robots/dcf github:17robots/draw github:17robots/dam github:17robots/desk github:17robots/dial github:17robots/door github:17robots/deck</code><button type=\"button\" class=\"install-copy\" data-copy-target=\"hub-install-cmd\" aria-label=\"Copy install command\">Copy</button></div>\n<p class=\"install-meta\">Adopt any tool standalone &#183; Ed25519 signed releases &amp; GitHub provenance &#183; <a href=\"../docs/site-generator.html\">Site built in pure Dyn</a></p>\n</div>\n</div>\n")
@@ -174,7 +174,7 @@ fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) {
 
   // Stats strip
   kitsite.raw(o, "<div class=\"band-inner\">\n<div class=\"stats-bar\">\n")
-  kitsite.raw(o, "<div class=\"stat\"><span class=\"stat-n\">12</span><span class=\"stat-l\">Native Tools, Apps &amp; Core Libraries</span></div>\n")
+  kitsite.raw(o, "<div class=\"stat\"><span class=\"stat-n\">11</span><span class=\"stat-l\">Native Tools, Apps &amp; Editor Plugins</span></div>\n")
   kitsite.raw(o, "<div class=\"stat\"><span class=\"stat-n\">0</span><span class=\"stat-l\">YAML Templates, HCL, or External Runtimes</span></div>\n")
   kitsite.raw(o, "<div class=\"stat\"><span class=\"stat-n\">DCF</span><span class=\"stat-l\">One Typed Config Language + Built-in LSP</span></div>\n")
   kitsite.raw(o, "<div class=\"stat\"><span class=\"stat-n\">Ed25519</span><span class=\"stat-l\">Signed Checksums, SBOMs &amp; Build Provenance</span></div>\n")
@@ -183,11 +183,10 @@ fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) {
   // Filterable project directory
   kitsite.raw(o, "<section id=\"projects\" class=\"band band-projects\">\n<div class=\"band-inner\">\n<div class=\"section-head\">\n<div>\n<h2 class=\"band-title\">The 17robots Ecosystem</h2>\n<p class=\"band-sub\">Every tool compiles to a fast native binary. Use one standalone today, or compose the full stack from laptop editor to production fleet.</p>\n</div>\n")
   kitsite.raw(o, "<div class=\"filter-bar\" role=\"tablist\" aria-label=\"Filter projects by category\">")
-  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"filter-btn active\" data-filter=\"all\">All <span>12</span></button>")
-  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"filter-btn\" data-filter=\"lang\">Language &amp; Config <span>2</span></button>")
+  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"filter-btn active\" data-filter=\"all\">All <span>11</span></button>")
+  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"filter-btn\" data-filter=\"lang\">Language &amp; Config <span>3</span></button>")
   kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"filter-btn\" data-filter=\"infra\">Infrastructure <span>6</span></button>")
   kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"filter-btn\" data-filter=\"apps\">Apps &amp; Editors <span>2</span></button>")
-  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"filter-btn\" data-filter=\"tooling\">Core &amp; Tooling <span>2</span></button>")
   kitsite.raw(o, "</div>\n</div>\n<div class=\"tool-grid\" id=\"project-grid\">\n")
   for i in 0..Projects.len {
     render_project_card(o, &Projects[i])
@@ -231,7 +230,6 @@ fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) {
   kitsite.raw(o, "<div class=\"arch-tier\">\n<p class=\"arch-label\">Foundation &amp; Daily Drivers &middot; Language, Config, Editor &amp; Workspaces</p>\n<div class=\"arch-foundations\">\n")
   arch_node(o, "https://17robots.github.io/dyn/", "Language", "Dyn", "Systems compiler & SDK")
   arch_node(o, "https://17robots.github.io/dcf/", "Config", "DCF", "Schemas, units & LSP")
-  arch_node(o, "https://github.com/17robots/kit", "Shared Core", "Kit", "Signing, updates & kit/site")
   arch_node(o, "https://github.com/17robots/dna", "Editor", "DNA", "Native GUI + TUI modal editor")
   arch_node(o, "https://github.com/17robots/trackr", "Workspaces", "Trackr", "Local-first pages, sync & MCP")
   kitsite.raw(o, "</div>\n</div>\n")
@@ -240,7 +238,7 @@ fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) {
 
   // Companion guides band
   kitsite.raw(o, "<section class=\"band band-build\">\n<div class=\"band-inner\">\n<h2 class=\"band-title\">Guides &amp; Architecture</h2>\n<p class=\"band-sub\">Explore how the tools compose, install them with mise, wire up editor LSP support, or inspect the pure-Dyn generator behind this site.</p>\n<div class=\"domain-grid\">\n")
-  kitsite.feature_card(o, "../docs/ecosystem.html", "Ecosystem Map", "Side-by-side matrix of all 12 projects, what each replaces, and direct links to documentation and source repositories.", "Read the map")
+  kitsite.feature_card(o, "../docs/ecosystem.html", "Ecosystem Map", "Side-by-side matrix of all 11 projects, what each replaces, and direct links to documentation and source repositories.", "Read the map")
   kitsite.feature_card(o, "../docs/stack.html", "Infrastructure Stack", "Walk through typed DCF handoffs from Draw image recipes and Dam cloud graphs to Desk rollouts, Dial KMS, Door tunnels, and Deck gates.", "Stack architecture")
   kitsite.feature_card(o, "../docs/apps.html", "Language & Native Apps", "Dive into Dyn, DCF, Trackr's local-first workspace engine and MCP server, and DNA's OpenGL/TUI modal editor.", "Explore apps")
   kitsite.feature_card(o, "../docs/install.html", "Install & Editor Setup", "One-line mise installs, per-tool schema registration for dcf lsp, Tree-sitter grammars, and signature-checked self-update.", "Install guide")
@@ -292,7 +290,7 @@ fn render_home(o: *kitsite.Out, site: *const kitsite.Site) {
   kitsite.raw(o, "</ul>\n</section>\n")
 
   // Quiet pointer to Tools without turning the homepage into a catalog
-  kitsite.raw(o, "<section class=\"bio-section\">\n<div class=\"bio-row-head\">\n<h2>Things I&rsquo;m building</h2>\n<a class=\"quiet-more\" href=\"tools/\">All 12 tools &#8594;</a>\n</div>\n<ul class=\"work-list\">\n")
+  kitsite.raw(o, "<section class=\"bio-section\">\n<div class=\"bio-row-head\">\n<h2>Things I&rsquo;m building</h2>\n<a class=\"quiet-more\" href=\"tools/\">All tools &#8594;</a>\n</div>\n<ul class=\"work-list\">\n")
   kitsite.raw(o, "<li><a href=\"https://17robots.github.io/dyn/\"><strong>Dyn</strong><span>Explicit native systems programming language &amp; compiler SDK</span></a></li>\n")
   kitsite.raw(o, "<li><a href=\"https://17robots.github.io/dcf/\"><strong>DCF</strong><span>Typed configuration language with schemas, units, and LSP</span></a></li>\n")
   kitsite.raw(o, "<li><a href=\"tools/\"><strong>The Infrastructure Stack</strong><span>Draw, Dam, Desk, Dial, Door, and Deck &mdash; signed single binaries</span></a></li>\n")

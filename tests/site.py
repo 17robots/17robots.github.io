@@ -24,7 +24,6 @@ EXPECTED_TOOLS = (
     "https://17robots.github.io/deck/",
     "https://github.com/17robots/trackr",
     "https://github.com/17robots/dna",
-    "https://github.com/17robots/kit",
     "https://github.com/17robots/dyn-editors",
 )
 
@@ -154,12 +153,12 @@ def main():
             errors.append("missing tools/index.html")
         else:
             tools_html = (out_dir / tools_rel).read_text(encoding="utf-8")
-            if inspectors[tools_rel].tool_cards != 12:
-                errors.append(f"{tools_rel}: expected 12 tool cards, got {inspectors[tools_rel].tool_cards}")
+            if inspectors[tools_rel].tool_cards != 11:
+                errors.append(f"{tools_rel}: expected 11 tool cards, got {inspectors[tools_rel].tool_cards}")
             for tab in ("dyn", "dcf", "infra", "apps"):
                 if f'data-tab="{tab}"' not in tools_html:
                     errors.append(f"{tools_rel}: missing hero tab {tab}")
-            for flt in ("all", "lang", "infra", "apps", "tooling"):
+            for flt in ("all", "lang", "infra", "apps"):
                 if f'data-filter="{flt}"' not in tools_html:
                     errors.append(f"{tools_rel}: missing category filter {flt}")
             for url in EXPECTED_TOOLS:

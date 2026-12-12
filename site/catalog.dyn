@@ -16,7 +16,7 @@ struct Project {
 
 const HubLogo: []const u8 = "<svg class=\"logo\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect width=\"32\" height=\"32\" rx=\"6\"/><path d=\"M9 10v12M14 10h9l-4.5 12\"/><circle cx=\"22.5\" cy=\"21.5\" r=\"1.6\"/></svg>"
 
-const Projects: [12]Project = [
+const Projects: [11]Project = [
   Project{
     id: "dyn",
     name: "Dyn",
@@ -148,29 +148,16 @@ const Projects: [12]Project = [
     icon_svg: "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M10 8c0 5 12 5 12 10s-12 5-12 6M22 8c0 5-12 5-12 10s12 5 12 6M12 11h8M12 21h8\"/></svg>",
   },
   Project{
-    id: "kit",
-    name: "Kit",
-    category: "tooling",
-    badge: "Shared Core",
-    accent: "#4f46e5",
-    description: "Shared Dyn packages (signed self-update, Ed25519 release verification, schemas installer, kit/site static site generator, libpq PostgreSQL/TLS) and reusable GitHub release workflows.",
-    meta: "dyn/kit · kit/site · release workflows",
-    docs_url: "",
-    repo_url: "https://github.com/17robots/kit",
-    status: "Library",
-    icon_svg: "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M8 12h16v12a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V12zM12 12V9a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M13 18h6\"/></svg>",
-  },
-  Project{
     id: "dyn-editors",
     name: "Dyn Editors & Grammars",
-    category: "tooling",
+    category: "lang",
     badge: "IDE Support",
     accent: "#64748b",
     description: "Official Dyn and DCF syntax highlighting, LSP wiring, and canonical Tree-sitter grammars (tree-sitter-dyn & tree-sitter-dcf) for VS Code, Zed, Helix, Neovim, and Sublime Text.",
     meta: "VS Code · Zed · Helix · Neovim · Sublime",
     docs_url: "",
     repo_url: "https://github.com/17robots/dyn-editors",
-    status: "Tooling",
+    status: "Editors",
     icon_svg: "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M12 10l-5 6 5 6M20 10l5 6-5 6M17.5 8.5l-3 15\"/></svg>",
   },
 ]
