@@ -102,8 +102,8 @@ def main():
             subprocess.run(["node", "--check", str(out_dir / "site.js")], check=True)
 
         html_files = sorted(out_dir.rglob("*.html"))
-        if len(html_files) < 7:
-            raise SystemExit(f"expected at least 7 HTML pages, got {len(html_files)}")
+        if len(html_files) < 8:
+            raise SystemExit(f"expected at least 8 HTML pages, got {len(html_files)}")
 
         inspectors = {}
         errors = []
@@ -132,6 +132,8 @@ def main():
                         errors.append(f"{rel}: missing local anchor #{frag}")
                     continue
                 resolved = posixpath.normpath(posixpath.join(base_dir, target))
+                if target.endswith("/"):
+                    resolved = posixpath.join(resolved, "index.html")
                 full = out_dir / resolved
                 if not full.is_file():
                     errors.append(f"{rel}: broken link {href} -> {resolved}")
@@ -140,19 +142,29 @@ def main():
                     errors.append(f"{rel}: broken anchor {href} (#{frag} missing in {resolved})")
 
         index_html = (out_dir / "index.html").read_text(encoding="utf-8")
-        if inspectors["index.html"].tool_cards != 12:
-            errors.append(f"index.html: expected 12 tool cards, got {inspectors['index.html'].tool_cards}")
-        for tab in ("dyn", "dcf", "infra", "apps"):
-            if f'data-tab="{tab}"' not in index_html:
-                errors.append(f"index.html: missing hero tab {tab}")
-        for flt in ("all", "lang", "infra", "apps", "tooling"):
-            if f'data-filter="{flt}"' not in index_html:
-                errors.append(f"index.html: missing category filter {flt}")
-        for url in EXPECTED_TOOLS:
-            if url not in index_html:
-                errors.append(f"index.html: missing expected project link {url}")
-        if inspectors["index.html"].hl_spans < 25:
-            errors.append(f"index.html: expected >= 25 highlight spans, got {inspectors['index.html'].hl_spans}")
+        if 'href="tools/"' not in index_html:
+            errors.append("index.html: missing link to tools/ page")
+        if inspectors["index.html"].tool_cards < 4:
+            errors.append(f"index.html: expected featured project cards, got {inspectors['index.html'].tool_cards}")
+
+        tools_rel = "tools/index.html"
+        if tools_rel not in inspectors:
+            errors.append("missing tools/index.html")
+        else:
+            tools_html = (out_dir / tools_rel).read_text(encoding="utf-8")
+            if inspectors[tools_rel].tool_cards != 12:
+                errors.append(f"{tools_rel}: expected 12 tool cards, got {inspectors[tools_rel].tool_cards}")
+            for tab in ("dyn", "dcf", "infra", "apps"):
+                if f'data-tab="{tab}"' not in tools_html:
+                    errors.append(f"{tools_rel}: missing hero tab {tab}")
+            for flt in ("all", "lang", "infra", "apps", "tooling"):
+                if f'data-filter="{flt}"' not in tools_html:
+                    errors.append(f"{tools_rel}: missing category filter {flt}")
+            for url in EXPECTED_TOOLS:
+                if url not in tools_html:
+                    errors.append(f"{tools_rel}: missing expected project link {url}")
+            if inspectors[tools_rel].hl_spans < 25:
+                errors.append(f"{tools_rel}: expected >= 25 highlight spans, got {inspectors[tools_rel].hl_spans}")
 
         search_path = out_dir / "search.json"
         if not search_path.is_file():
@@ -182,7 +194,7 @@ def main():
                 print(f"ERROR: {e}", file=sys.stderr)
             raise SystemExit(1)
 
-        print(f"17robots hub OK: {len(html_files)} pages, {inspectors['index.html'].tool_cards} projects, {len(entries)} search entries")
+        print(f"17robots hub OK: {len(html_files)} pages, {inspectors['tools/index.html'].tool_cards} tools, {len(entries)} search entries")
 
 
 if __name__ == "__main__":
