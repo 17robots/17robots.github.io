@@ -1,3 +1,4 @@
+# Publishes 17robots.github.io (built by site/ in pure Dyn) to GitHub Pages.
 name: Pages
 
 on:
@@ -7,24 +8,58 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DYN_VERSION: 0.1.0-preview.73
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Dyn
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v$DYN_VERSION" -R 17robots/dyn \
+            -p "dyn-$DYN_VERSION-linux-x86_64-glibc2.39.tar.gz" -D "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/dyn"
+          tar -xzf "$RUNNER_TEMP/dyn-$DYN_VERSION-linux-x86_64-glibc2.39.tar.gz" \
+            -C "$RUNNER_TEMP/dyn" --strip-components 1
+          echo "$RUNNER_TEMP/dyn/bin" >> "$GITHUB_PATH"
+
+      - name: Check & validate site
+        run: |
+          dyn check site
+          dyn vet site
+          dyn fmt --check site
+          python3 tests/site.py
+
+      - name: Build site
+        run: |
+          mkdir -p build
+          dyn build site --release --output build/hub-site
+          build/hub-site . build/site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+
   deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: "."
       - id: deployment
         uses: actions/deploy-pages@v4

@@ -1,0 +1,10 @@
+// Navigation for 17robots.github.io (consumed by kit/site).
+Guide
+  docs/ecosystem.md  Ecosystem Map
+  docs/stack.md  Infrastructure Stack
+  docs/apps.md  Language & Apps
+  docs/install.md  Install & Editors
+
+Reference
+  docs/verification.md  Release Verification
+  docs/site-generator.md  Dyn Site Generator

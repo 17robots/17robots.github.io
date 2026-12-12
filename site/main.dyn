@@ -1,0 +1,255 @@
+// Pure-Dyn static hub & documentation generator for 17robots.github.io, built on kit/site.
+// Usage: hub-site ROOT OUTPUT
+
+use "core/bytes"
+use kitsite "../deps/kit/site"
+
+const Tagline: []const u8 = "Native systems tools, typed infrastructure primitives, and local-first apps written in Dyn and configured with DCF — zero external runtimes, signed single binaries."
+
+const HeroDynSample: []const u8 = "// Zero-runtime native tooling in Dyn\nuse \"heap/mem\"\nuse \"std/console\"\nuse \"std/fs\"\n\nfn main() i32 {\n  arena := mem.arena_alloc(0)\n  defer mem.arena_release(arena)\n\n  manifest := fs.read_all(arena, \"stack.dcf\", 64 * mem.KiB) catch {\n    console.eprintln(\"failed to read stack.dcf\")\n    return 1\n  }\n  console.println(\"loaded {} bytes\", manifest.len)\n  return 0\n}\n"
+
+const HeroDcfSample: []const u8 = "//@schema $desk/cluster\nname = prod-edge\ninfra = \"../dam/prod.dcf\"\n\nresources = [\n  { kind = postgres, name = main, spec { version = \"16\", storage = 80GiB } }\n]\n\nworkloads = [\n  {\n    extend \"./base/api.dcf\"\n    draw = \"../draw/api.dcf\"\n    bind = [\"postgres.main\"]\n    health { kind = http, path = /healthz, interval = 5s, timeout = 1s }\n    ingress { host = \"api.example.com\", path = \"/\", port = 8080 }\n  }\n]\n"
+
+const HeroInfraSample: []const u8 = "# One typed config language from image bake to zero-trust access\ndraw build recipes/api.dcf --sign            # signed OCI image + SBOM\ndam plan infra/prod.dcf --detailed-exitcode  # DAG diff across cloud APIs\ndesk apply cluster.dcf --with-infra          # rolling deploy + ACME TLS\ndial run --ns prod -- ./migrate              # secrets injected in memory\ndoor connect prod-db --reason \"incident 42\"  # JIT tunnel, zero public SSH\n"
+
+const HeroAppsSample: []const u8 = "# Native daily-driver apps built with the same Dyn toolchain\ndna ~/projects/api                           # OpenGL or --tui modal editor\ntrackr serve ~/Trackr --port 7331            # local-first vaults + AI MCP\ntrackr-desktop ~/Trackr/personal.trackr      # single-binary native app\ndcf lsp                                      # schema completion in any IDE\n"
+
+const VerifySnippet: []const u8 = "# Ed25519 key 13081604649E754A\nminisign -Vm SHA256SUMS.txt \\\n  -P RWRKdZ5kBBYIE4uzvPmLWJJbB97SPP7NxGiTYpUy3BJaouSl7H5vx/ix\nsha256sum -c --ignore-missing SHA256SUMS.txt\ngh attestation verify TOOL-VERSION-linux-x86_64.tar.gz -R 17robots/TOOL \\\n  --signer-workflow 17robots/kit/.github/workflows/release.yml\n"
+
+const TopTabs: [4]kitsite.NavLink = [
+  kitsite.NavLink{ href: "index.html#projects", label: "Projects", section: "" },
+  kitsite.NavLink{ href: "index.html#stack", label: "Stack", section: "" },
+  kitsite.NavLink{ href: "docs/ecosystem.html", label: "Guide", section: "guide" },
+  kitsite.NavLink{ href: "docs/verification.html", label: "Verify", section: "reference" },
+]
+
+const SideLinks: [8]kitsite.NavLink = [
+  kitsite.NavLink{ href: "https://17robots.github.io/dyn/", label: "Dyn Language", section: "" },
+  kitsite.NavLink{ href: "https://17robots.github.io/dcf/", label: "DCF Config", section: "" },
+  kitsite.NavLink{ href: "https://17robots.github.io/draw/", label: "Draw Images", section: "" },
+  kitsite.NavLink{ href: "https://17robots.github.io/dam/", label: "Dam IaC", section: "" },
+  kitsite.NavLink{ href: "https://17robots.github.io/desk/", label: "Desk Orchestrator", section: "" },
+  kitsite.NavLink{ href: "https://17robots.github.io/dial/", label: "Dial Secrets", section: "" },
+  kitsite.NavLink{ href: "https://17robots.github.io/door/", label: "Door Access", section: "" },
+  kitsite.NavLink{ href: "https://17robots.github.io/deck/", label: "Deck Pipelines", section: "" },
+]
+
+fn render_project_card(o: *kitsite.Out, p: *const Project) {
+  primary_href := p.docs_url
+  primary_label := "Docs"
+  if primary_href.len == 0 {
+    primary_href = p.repo_url
+    primary_label = "GitHub"
+  }
+
+  kitsite.raw(o, "<article class=\"tool-card\" data-cat=\"")
+  kitsite.text(o, p.category)
+  kitsite.raw(o, "\" style=\"--tool-accent:")
+  kitsite.text(o, p.accent)
+  kitsite.raw(o, "\">\n<div class=\"tool-head\">\n<a class=\"tool-identity\" href=\"")
+  kitsite.text(o, primary_href)
+  kitsite.raw(o, "\"><span class=\"tool-icon\">")
+  kitsite.raw(o, p.icon_svg)
+  kitsite.raw(o, "</span><span class=\"tool-name-wrap\"><span class=\"tool-name\">")
+  kitsite.text(o, p.name)
+  kitsite.raw(o, "</span><span class=\"tool-badge\">")
+  kitsite.text(o, p.badge)
+  kitsite.raw(o, "</span></span></a>\n<span class=\"tool-status\">")
+  kitsite.text(o, p.status)
+  kitsite.raw(o, "</span>\n</div>\n<p class=\"tool-desc\">")
+  kitsite.text(o, p.description)
+  kitsite.raw(o, "</p>\n<div class=\"tool-foot\">\n<span class=\"tool-meta\">")
+  kitsite.text(o, p.meta)
+  kitsite.raw(o, "</span>\n<div class=\"tool-links\">\n<a class=\"tool-primary\" href=\"")
+  kitsite.text(o, primary_href)
+  kitsite.raw(o, "\">")
+  kitsite.text(o, primary_label)
+  kitsite.raw(o, " &#8594;</a>")
+  if p.docs_url.len > 0 {
+    kitsite.raw(o, "<a class=\"tool-secondary\" href=\"")
+    kitsite.text(o, p.repo_url)
+    kitsite.raw(o, "\">GitHub &#8599;</a>")
+  }
+  kitsite.raw(o, "\n</div>\n</div>\n</article>\n")
+}
+
+fn start_card(o: *kitsite.Out, id: []const u8, accent: []const u8, problem: []const u8, name: []const u8, pitch: []const u8, cmd: []const u8, href: []const u8, cta: []const u8) {
+  kitsite.raw(o, "<div class=\"start-card\" style=\"--start-accent:")
+  kitsite.text(o, accent)
+  kitsite.raw(o, "\">\n<p class=\"start-problem\">")
+  kitsite.text(o, problem)
+  kitsite.raw(o, "</p>\n<h3>")
+  kitsite.text(o, name)
+  kitsite.raw(o, "</h3>\n<p class=\"start-pitch\">")
+  kitsite.text(o, pitch)
+  kitsite.raw(o, "</p>\n<div class=\"install-box start-cmd\"><span class=\"prompt\" aria-hidden=\"true\">$</span><code id=\"")
+  kitsite.text(o, id)
+  kitsite.raw(o, "\">")
+  kitsite.text(o, cmd)
+  kitsite.raw(o, "</code><button type=\"button\" class=\"install-copy\" data-copy-target=\"")
+  kitsite.text(o, id)
+  kitsite.raw(o, "\" aria-label=\"Copy command\">Copy</button></div>\n<a class=\"domain-link\" href=\"")
+  kitsite.text(o, href)
+  kitsite.raw(o, "\">")
+  kitsite.text(o, cta)
+  kitsite.raw(o, " &#8594;</a>\n</div>\n")
+}
+
+fn arch_node(o: *kitsite.Out, href: []const u8, accent: []const u8, role: []const u8, name: []const u8, detail: []const u8) {
+  kitsite.raw(o, "<a class=\"arch-node\" href=\"")
+  kitsite.text(o, href)
+  kitsite.raw(o, "\" style=\"--node-accent:")
+  kitsite.text(o, accent)
+  kitsite.raw(o, "\"><span class=\"arch-role\">")
+  kitsite.text(o, role)
+  kitsite.raw(o, "</span><strong>")
+  kitsite.text(o, name)
+  kitsite.raw(o, "</strong><span class=\"arch-detail\">")
+  kitsite.text(o, detail)
+  kitsite.raw(o, "</span></a>\n")
+}
+
+fn render_home(o: *kitsite.Out, site: *const kitsite.Site) {
+  kitsite.head(o, "", "17robots — Native Tools, Infrastructure & Apps Built in Dyn", Tagline)
+  kitsite.raw(o, "<body class=\"home\">\n")
+  kitsite.top_bar(o, site.cfg, "", "", false)
+  kitsite.raw(o, "<main id=\"dcf-content\">\n")
+
+  // Hero band
+  kitsite.raw(o, "<section class=\"band band-hero\">\n<div class=\"band-inner hero\">\n<div class=\"pitch\">\n<a class=\"release-pill\" href=\"docs/ecosystem.html\"><span class=\"dot\" aria-hidden=\"true\"></span><span>12 Native Projects</span><span class=\"sep\" aria-hidden=\"true\">&#183;</span><span>Pure Dyn &#183; Typed DCF &#8594;</span></a>\n<h1>Native software, built from the language up.</h1>\n<p class=\"lead\">")
+  kitsite.text(o, Tagline)
+  kitsite.raw(o, "</p>\n<p class=\"actions\"><a class=\"button primary\" href=\"#projects\">Explore All Tools</a><a class=\"button\" href=\"docs/stack.html\">How It Fits</a><a class=\"button\" href=\"docs/install.html\">Install Guide</a></p>\n")
+  kitsite.raw(o, "<div class=\"hero-install\">\n<div class=\"install-box\"><span class=\"prompt\" aria-hidden=\"true\">$</span><code id=\"hub-install-cmd\">mise use -g github:17robots/dcf github:17robots/draw github:17robots/dam github:17robots/desk github:17robots/dial github:17robots/door github:17robots/deck</code><button type=\"button\" class=\"install-copy\" data-copy-target=\"hub-install-cmd\" aria-label=\"Copy install command\">Copy</button></div>\n<p class=\"install-meta\">Adopt any tool standalone &#183; Ed25519 signed releases &amp; GitHub provenance &#183; <a href=\"docs/site-generator.html\">Site built in pure Dyn</a></p>\n</div>\n</div>\n")
+
+  // Interactive code showcase
+  kitsite.raw(o, "<div class=\"hero-code\">\n<div class=\"hero-window\">\n<div class=\"hero-chrome\"><span class=\"dots\" aria-hidden=\"true\"><i></i><i></i><i></i></span><div class=\"hero-tabs\" role=\"tablist\" aria-label=\"17robots code examples\">")
+  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"hero-tab active\" data-tab=\"dyn\" data-cmd=\"dyn build . --release --output app\" data-out=\"native binary · 0 runtime deps\">main.dyn</button>")
+  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"hero-tab\" data-tab=\"dcf\" data-cmd=\"dcf check cluster.dcf\" data-out=\"ok · $desk/cluster schema valid\">cluster.dcf</button>")
+  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"hero-tab\" data-tab=\"infra\" data-cmd=\"deck run release prod\" data-out=\"draw -> dam -> desk rollout\">deploy.sh</button>")
+  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"hero-tab\" data-tab=\"apps\" data-cmd=\"trackr serve ~/Trackr --port 7331\" data-out=\"local-first vaults + AI MCP\">apps.sh</button>")
+  kitsite.raw(o, "</div><span class=\"chrome-tag\">17robots</span></div>\n")
+
+  kitsite.raw(o, "<div class=\"hero-pane\" data-pane=\"dyn\"><div class=\"code\" data-lang=\"dyn\"><pre><code>")
+  kitsite.highlight_dyn(o, bytes.trim_right(HeroDynSample))
+  kitsite.raw(o, "</code></pre></div></div>\n")
+
+  kitsite.raw(o, "<div class=\"hero-pane\" data-pane=\"dcf\" hidden><div class=\"code\" data-lang=\"dcf\"><pre><code>")
+  kitsite.highlight_dcf(o, bytes.trim_right(HeroDcfSample))
+  kitsite.raw(o, "</code></pre></div></div>\n")
+
+  kitsite.raw(o, "<div class=\"hero-pane\" data-pane=\"infra\" hidden><div class=\"code\" data-lang=\"sh\"><pre><code>")
+  kitsite.highlight_sh(o, bytes.trim_right(HeroInfraSample))
+  kitsite.raw(o, "</code></pre></div></div>\n")
+
+  kitsite.raw(o, "<div class=\"hero-pane\" data-pane=\"apps\" hidden><div class=\"code\" data-lang=\"sh\"><pre><code>")
+  kitsite.highlight_sh(o, bytes.trim_right(HeroAppsSample))
+  kitsite.raw(o, "</code></pre></div></div>\n")
+
+  kitsite.raw(o, "<div class=\"hero-term\"><span class=\"t-prompt\">$</span> <span id=\"hero-term-cmd\" class=\"t-cmd\">dyn build . --release --output app</span><span id=\"hero-term-out\" class=\"t-out\">native binary &#183; 0 runtime deps</span></div>\n</div>\n</div>\n</div>\n")
+
+  // Stats strip
+  kitsite.raw(o, "<div class=\"band-inner\">\n<div class=\"stats-bar\">\n")
+  kitsite.raw(o, "<div class=\"stat\"><span class=\"stat-n\">12</span><span class=\"stat-l\">Native Tools, Apps &amp; Core Libraries</span></div>\n")
+  kitsite.raw(o, "<div class=\"stat\"><span class=\"stat-n\">0</span><span class=\"stat-l\">YAML Templates, HCL, or External Runtimes</span></div>\n")
+  kitsite.raw(o, "<div class=\"stat\"><span class=\"stat-n\">DCF</span><span class=\"stat-l\">One Typed Config Language + Built-in LSP</span></div>\n")
+  kitsite.raw(o, "<div class=\"stat\"><span class=\"stat-n\">Ed25519</span><span class=\"stat-l\">Signed Checksums, SBOMs &amp; Build Provenance</span></div>\n")
+  kitsite.raw(o, "</div>\n</div>\n</section>\n")
+
+  // Filterable project directory
+  kitsite.raw(o, "<section id=\"projects\" class=\"band band-projects\">\n<div class=\"band-inner\">\n<div class=\"section-head\">\n<div>\n<h2 class=\"band-title\">The 17robots Ecosystem</h2>\n<p class=\"band-sub\">Every tool compiles to a fast native binary. Use one standalone today, or compose the full stack from laptop editor to production fleet.</p>\n</div>\n")
+  kitsite.raw(o, "<div class=\"filter-bar\" role=\"tablist\" aria-label=\"Filter projects by category\">")
+  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"filter-btn active\" data-filter=\"all\">All <span>12</span></button>")
+  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"filter-btn\" data-filter=\"lang\">Language &amp; Config <span>2</span></button>")
+  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"filter-btn\" data-filter=\"infra\">Infrastructure <span>6</span></button>")
+  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"filter-btn\" data-filter=\"apps\">Apps &amp; Editors <span>2</span></button>")
+  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"filter-btn\" data-filter=\"tooling\">Core &amp; Tooling <span>2</span></button>")
+  kitsite.raw(o, "</div>\n</div>\n<div class=\"tool-grid\" id=\"project-grid\">\n")
+  for i in 0..Projects.len {
+    render_project_card(o, &Projects[i])
+  }
+  kitsite.raw(o, "</div>\n</div>\n</section>\n")
+
+  // Standalone entry points (adoption wedges)
+  kitsite.raw(o, "<section id=\"start\" class=\"band band-start\">\n<div class=\"band-inner\">\n<h2 class=\"band-title\">Start Where It Hurts Most</h2>\n<p class=\"band-sub\">You never have to swap out your whole stack at once. Each tool solves a sharp standalone problem on day one alongside Docker, Terraform, AWS, or your existing workflow.</p>\n<div class=\"start-grid\">\n")
+  start_card(o, "start-dcf", "#0d9488", "Tired of YAML & HCL typos?", "Start with DCF", "Drop schema-checked configs with units (512MiB, 30s) and instant LSP autocomplete into any project.", "mise use -g github:17robots/dcf", "https://17robots.github.io/dcf/", "Explore DCF")
+  start_card(o, "start-deck", "#0d9488", "Outgrowing just & CI glue?", "Start with Deck", "Run typed recipes locally like just, then promote the exact same deck.dcf to a gated server with approvals.", "mise use -g github:17robots/deck", "https://17robots.github.io/deck/", "Explore Deck")
+  start_card(o, "start-door", "#e11d48", "Want zero public SSH ports?", "Start with Door", "Dial outbound connectors from private homelabs or cloud VPCs for JIT-approved SSH, Postgres & HTTP tunnels.", "mise use -g github:17robots/door", "https://17robots.github.io/door/", "Explore Door")
+  start_card(o, "start-trackr", "#2383e2", "Want a fast local-first workspace?", "Start with Trackr", "Single-binary desktop & server vault with text, canvas & collection views, offline sync, and an AI MCP server.", "mise use -g github:17robots/trackr", "https://github.com/17robots/trackr", "Explore Trackr")
+  kitsite.raw(o, "</div>\n</div>\n</section>\n")
+
+  // Matte graphite principles band
+  kitsite.raw(o, "<section class=\"band band-why\">\n<div class=\"band-inner\">\n<h2 class=\"band-title\">Built From First Principles</h2>\n<div class=\"why-grid\">\n")
+  kitsite.raw(o, "<div class=\"why-card\"><span class=\"why-num\">01</span><h3>Single Native Binaries</h3><p>Every tool compiles in <code>dyn</code> into a compact static executable with explicit arena lifetimes, checked indexing, and zero JVM, Node, or Python runtime bloat.</p></div>\n")
+  kitsite.raw(o, "<div class=\"why-card\"><span class=\"why-num\">02</span><h3>One Typed Config Language</h3><p>Replace untyped YAML, HCL, and Dockerfile glue with schema-checked <code>.dcf</code> files, native units (<code>512MiB</code>, <code>30s</code>), <code>extend</code> inheritance, and live <code>dcf lsp</code> autocomplete.</p></div>\n")
+  kitsite.raw(o, "<div class=\"why-card\"><span class=\"why-num\">03</span><h3>Signed &amp; Self-Updating</h3><p>Infrastructure releases ship with <code>SHA256SUMS.txt</code>, Ed25519 minisign signatures, CycloneDX SBOMs, Sigstore provenance, and signature-checked <code>self-update</code>.</p></div>\n")
+  kitsite.raw(o, "</div>\n</div>\n</section>\n")
+
+  // How the stack fits together
+  kitsite.raw(o, "<section id=\"stack\" class=\"band band-arch\">\n<div class=\"band-inner\">\n<h2 class=\"band-title\">How Every Layer Connects</h2>\n<p class=\"band-sub\">Start with a single binary where it hurts most. When combined, typed DCF manifests flow cleanly from commit to zero-inbound production — while native apps run on the same language foundation.</p>\n")
+  kitsite.raw(o, "<div class=\"arch-stack\">\n")
+
+  kitsite.raw(o, "<div class=\"arch-tier\">\n<p class=\"arch-label\">Delivery Pipeline &middot; Commit to Running Fleet</p>\n<div class=\"arch-flow\">\n")
+  arch_node(o, "https://17robots.github.io/deck/", "#0d9488", "01 · Pipelines", "Deck", "Local recipes & gated server runs with non-bypassable approvals")
+  kitsite.raw(o, "<span class=\"arch-arrow\" aria-hidden=\"true\">&#8594;</span>\n")
+  arch_node(o, "https://17robots.github.io/draw/", "#7c3aed", "02 · Images", "Draw", "Signed OCI containers & golden VM images + SBOM gates")
+  kitsite.raw(o, "<span class=\"arch-arrow\" aria-hidden=\"true\">&#8594;</span>\n")
+  arch_node(o, "https://17robots.github.io/dam/", "#d97706", "03 · Cloud IaC", "Dam", "DAG cloud provisioning, drift repair & typed DCF handoffs")
+  kitsite.raw(o, "<span class=\"arch-arrow\" aria-hidden=\"true\">&#8594;</span>\n")
+  arch_node(o, "https://17robots.github.io/desk/", "#2563eb", "04 · Runtime", "Desk", "Multi-node workloads, Postgres/Redis CRDs, WireGuard & ACME TLS")
+  kitsite.raw(o, "</div>\n</div>\n")
+
+  kitsite.raw(o, "<div class=\"arch-tier\">\n<p class=\"arch-label\">Security &amp; Zero-Trust Plane &middot; Zero Plaintext Secrets, Zero Public SSH</p>\n<div class=\"arch-pair\">\n")
+  arch_node(o, "https://17robots.github.io/dial/", "#16a34a", "Secrets & PKI", "Dial", "Shamir-sealed KV, Vault Transit KMS for Dam/Desk, internal Ed25519 CA & personal 2FA vault")
+  arch_node(o, "https://17robots.github.io/door/", "#e11d48", "Private Access", "Door", "Outbound VPC connectors, JIT peer approvals & recorded SSH/Postgres/Redis/HTTP tunnels")
+  kitsite.raw(o, "</div>\n</div>\n")
+
+  kitsite.raw(o, "<div class=\"arch-tier\">\n<p class=\"arch-label\">Foundation &amp; Daily Drivers &middot; Language, Config, Editor &amp; Workspaces</p>\n<div class=\"arch-foundations\">\n")
+  arch_node(o, "https://17robots.github.io/dyn/", "#059669", "Language", "Dyn", "Systems compiler & SDK")
+  arch_node(o, "https://17robots.github.io/dcf/", "#0d9488", "Config", "DCF", "Schemas, units & LSP")
+  arch_node(o, "https://github.com/17robots/kit", "#4f46e5", "Shared Core", "Kit", "Signing, updates & kit/site")
+  arch_node(o, "https://github.com/17robots/dna", "#0891b2", "Editor", "DNA", "Native GUI + TUI modal editor")
+  arch_node(o, "https://github.com/17robots/trackr", "#2383e2", "Workspaces", "Trackr", "Local-first pages, sync & MCP")
+  kitsite.raw(o, "</div>\n</div>\n")
+
+  kitsite.raw(o, "</div>\n</div>\n</section>\n")
+
+  // Companion guides band
+  kitsite.raw(o, "<section class=\"band band-build\">\n<div class=\"band-inner\">\n<h2 class=\"band-title\">Guides &amp; Architecture</h2>\n<p class=\"band-sub\">Explore how the tools compose, install them with mise, wire up editor LSP support, or inspect the pure-Dyn generator behind this site.</p>\n<div class=\"domain-grid\">\n")
+  kitsite.feature_card(o, "docs/ecosystem.html", "Ecosystem Map", "Side-by-side matrix of all 12 projects, what each replaces, and direct links to documentation and source repositories.", "Read the map")
+  kitsite.feature_card(o, "docs/stack.html", "Infrastructure Stack", "Walk through typed DCF handoffs from Draw image recipes and Dam cloud graphs to Desk rollouts, Dial KMS, Door tunnels, and Deck gates.", "Stack architecture")
+  kitsite.feature_card(o, "docs/apps.html", "Language & Native Apps", "Dive into Dyn, DCF, Trackr's local-first workspace engine and MCP server, and DNA's OpenGL/TUI modal editor.", "Explore apps")
+  kitsite.feature_card(o, "docs/install.html", "Install & Editor Setup", "One-line mise installs, per-tool schema registration for dcf lsp, Tree-sitter grammars, and signature-checked self-update.", "Install guide")
+  kitsite.raw(o, "</div>\n</div>\n</section>\n")
+
+  // Release verification band
+  kitsite.raw(o, "<section id=\"verify\" class=\"band band-verify\">\n<div class=\"band-inner verify-grid\">\n<div class=\"verify-copy\">\n<h2 class=\"band-title\">Signed Releases &amp; Provenance</h2>\n<p class=\"band-sub\">Every infrastructure release ships with <code>SHA256SUMS.txt</code>, an Ed25519 minisign signature (key <code>13081604649E754A</code>), a CycloneDX SBOM, and GitHub build provenance attestations.</p>\n<p class=\"actions\"><a class=\"button\" href=\"docs/verification.html\">Verification Guide</a><a class=\"button\" href=\"docs/site-generator.html\">How This Site Is Built</a></p>\n</div>\n<div class=\"verify-code\">\n<div class=\"code\" data-lang=\"sh\"><pre><code>")
+  kitsite.highlight_sh(o, bytes.trim_right(VerifySnippet))
+  kitsite.raw(o, "</code></pre></div>\n</div>\n</div>\n</section>\n")
+
+  // Multi-column footer
+  kitsite.raw(o, "</main>\n<div class=\"band-foot\"><div class=\"band-inner\">\n<div class=\"foot-grid\">\n")
+  kitsite.raw(o, "<div class=\"foot-brand\"><div class=\"brand\">")
+  kitsite.raw(o, HubLogo)
+  kitsite.raw(o, "<span>17robots</span></div><p>Open-source native tools and apps under the MIT License. Built by a static generator written in <a href=\"https://17robots.github.io/dyn/\">Dyn</a> using <a href=\"https://github.com/17robots/kit\">kit/site</a>.</p></div>\n")
+  kitsite.raw(o, "<div class=\"foot-col\"><h4>Infrastructure</h4><ul><li><a href=\"https://17robots.github.io/draw/\">Draw &mdash; Images</a></li><li><a href=\"https://17robots.github.io/dam/\">Dam &mdash; Cloud IaC</a></li><li><a href=\"https://17robots.github.io/desk/\">Desk &mdash; Orchestrator</a></li><li><a href=\"https://17robots.github.io/dial/\">Dial &mdash; Secrets &amp; PKI</a></li><li><a href=\"https://17robots.github.io/door/\">Door &mdash; Zero-Trust Access</a></li><li><a href=\"https://17robots.github.io/deck/\">Deck &mdash; Runner &amp; Pipelines</a></li></ul></div>\n")
+  kitsite.raw(o, "<div class=\"foot-col\"><h4>Language &amp; Apps</h4><ul><li><a href=\"https://17robots.github.io/dyn/\">Dyn &mdash; Systems Language</a></li><li><a href=\"https://17robots.github.io/dcf/\">DCF &mdash; Typed Config</a></li><li><a href=\"https://github.com/17robots/trackr\">Trackr &mdash; Workspaces</a></li><li><a href=\"https://github.com/17robots/dna\">DNA &mdash; Modal Editor</a></li><li><a href=\"https://github.com/17robots/kit\">Kit &mdash; Shared Core</a></li><li><a href=\"https://github.com/17robots/dyn-editors\">Dyn Editors &amp; Grammars</a></li></ul></div>\n")
+  kitsite.raw(o, "<div class=\"foot-col\"><h4>Guides</h4><ul><li><a href=\"docs/ecosystem.html\">Ecosystem map</a></li><li><a href=\"docs/stack.html\">Infrastructure stack</a></li><li><a href=\"docs/apps.html\">Language &amp; native apps</a></li><li><a href=\"docs/install.html\">Install &amp; editor setup</a></li><li><a href=\"docs/verification.html\">Release verification</a></li><li><a href=\"docs/site-generator.html\">Dyn site generator</a></li></ul></div>\n")
+  kitsite.raw(o, "</div>\n</div></div>\n</body>\n</html>\n")
+}
+
+fn main() i32 {
+  cfg := kitsite.Config{
+    tool: "hub",
+    brand: "17robots",
+    repository: "https://github.com/17robots/17robots.github.io",
+    tagline: Tagline,
+    logo_svg: HubLogo,
+    search_placeholder: "Search tools & docs...",
+    default_version: "2026",
+    top_tabs: TopTabs[..],
+    side_links: SideLinks[..],
+    path_overrides: [],
+    reference_groups: [],
+  }
+  return kitsite.run(&cfg, render_home)
+}
