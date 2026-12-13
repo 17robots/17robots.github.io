@@ -36,9 +36,9 @@ stages {
 }
 ```
 
-### 2. Provision Cloud Resources with Dam
+### 2. Provision & Wire Infrastructure with Dam
 
-[Dam](https://17robots.github.io/dam/) reads typed `.dcf` stacks (`//@schema $dam/stack`), builds an implicit dependency DAG from `${ref.*}` references, and runs pure-Dyn provider plugins for AWS, GCP, DigitalOcean, Cloudflare, Podman, SSH, and `draw`. It supports lifecycle guardrails (`prevent_destroy`, `create_before_destroy`, `ignore_changes`), AEAD-encrypted secrets, drift detection, and SQLite or PostgreSQL advisory-locked remote state.
+[Dam](https://17robots.github.io/dam/) is the declarative infrastructure and wiring layer underneath the rest of the suite. Rather than replacing `draw`, `dial`, `desk`, or `door`, `dam` provisions *where* they run (local dev, SSH systemd hosts, or cloud VPCs/VMs on AWS, GCP, DigitalOcean, and Cloudflare) and connects them in dependency order via `${ref.*}` references — for example building an image with `draw.image`, generating secrets & least-privilege tokens in `dial.*`, bootstrapping `desk.control_plane` / `desk.agent` and `door.server` / `door.target`, and applying your `desk` manifest via `desk.apply`. It enforces lifecycle guardrails (`prevent_destroy`, `create_before_destroy`, `ignore_changes`), Policy-as-Code rules, cost gates, AEAD-encrypted secrets, drift detection, and SQLite or PostgreSQL/S3 remote state.
 
 ```dcf
 //@schema $dam/stack
