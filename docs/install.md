@@ -2,9 +2,39 @@
 
 > **Platform support & `0.x` status:** Prebuilt signed binaries are published for **Linux (`x86_64`, `aarch64`, glibc 2.34+)** and **Apple Silicon macOS (`aarch64`)**. Windows and Intel macOS binaries are not published yet. All tools are `0.x` — actively developed, heavily tested, and ready for homelabs, dev, and early adopters.
 
-The fastest way to install any 17robots binary is **[mise](https://mise.jdx.dev)**, which downloads official GitHub Release archives and verifies GitHub build provenance attestations automatically. If you prefer not to use `mise`, see [Direct Download](#direct-download-no-mise-required) below.
+The fastest way to install any 17robots binary is **[Homebrew](https://brew.sh)** (macOS & Linux), **[mise](https://mise.jdx.dev)** (auto-verifies GitHub SLSA provenance), or the **one-shot verified installer** below.
 
-## Install the Infrastructure Stack
+## Install with Homebrew (macOS & Linux)
+
+Includes bash, zsh, and fish tab completions automatically:
+
+```sh
+brew tap 17robots/tap
+brew install dcf dam desk dial door draw deck
+```
+
+Or install any single tool directly:
+
+```sh
+brew install 17robots/tap/dam
+```
+
+## One-Shot Verified Installer (No `mise` or `brew` Required)
+
+Downloads official GitHub Release tarballs, verifies `SHA256SUMS.txt` for every archive, and installs into `~/.local/bin` (no `sudo` needed):
+
+```sh
+# Install all 7 tools (dcf dam desk dial door draw deck)
+curl -fsSL https://17robots.github.io/install.sh | bash
+
+# Or install only specific tools / custom directory
+curl -fsSL https://17robots.github.io/install.sh | bash -s -- dam desk
+curl -fsSL https://17robots.github.io/install.sh | bash -s -- --dir /usr/local/bin dam
+```
+
+*(Inspect [install.sh](https://17robots.github.io/install.sh) first or pass `--dry-run` to preview.)*
+
+## Install with mise (Pinned & SLSA-Verified)
 
 Install the complete DCF + infrastructure toolchain in one command:
 
@@ -88,12 +118,33 @@ Then start any configuration file with a schema directive:
 
 ## Editor Support
 
-Install syntax highlighting and LSP configuration for **VS Code**, **Zed**, **Helix**, **Neovim**, and **Sublime Text** from [17robots/dyn-editors](https://github.com/17robots/dyn-editors).
+### One-Command VS Code Install (`.dcf` Highlighting + LSP)
+
+Every `dcf` release ships a prebuilt `.vsix` extension right alongside the binaries:
+
+```sh
+curl -fsSLO https://github.com/17robots/dcf/releases/download/v0.15.0/17robots.dcf-0.15.0.vsix
+code --install-extension 17robots.dcf-0.15.0.vsix
+```
+
+For **Dyn** + **DCF** support across **VS Code**, **Zed**, **Helix**, **Neovim**, and **Sublime Text**, see [17robots/dyn-editors](https://github.com/17robots/dyn-editors).
 
 Canonical Tree-sitter grammars are maintained separately:
 
 - [17robots/tree-sitter-dyn](https://github.com/17robots/tree-sitter-dyn) — Dyn language grammar and highlight queries
 - [17robots/tree-sitter-dcf](https://github.com/17robots/tree-sitter-dcf) — DCF configuration grammar and schema queries
+
+## Coming From Existing Tools?
+
+Try 17robots on a repo you already have in under a minute:
+
+| Coming from… | First command | What it does |
+| :--- | :--- | :--- |
+| **Terraform / OpenTofu** | `dam convert . --out stack.dcf` | Converts `.tf` configs into typed DCF (+ `dam state import-tfstate` for live state) |
+| **Docker Compose / K8s / Helm** | `desk import compose.yml -o cluster.dcf` | Converts Compose, K8s YAML, or `--helm CHART` into a Desk manifest |
+| **Vault / Doppler / SOPS** | `dial server --dev` | Vault Transit-compatible KMS, `dial run`, and in-place `dial encrypt` |
+| **Bastion / VPN / Twingate** | `door init door.dcf && door server --dev` | Audited browser app launcher (`/app/<target>`), CLI tunnels & JIT approvals |
+| **Makefile / justfile / Spacelift** | `deck init && deck list` | Same `deck.dcf` runs locally and as a gated pipeline server |
 
 ## Shell Tab Completions
 

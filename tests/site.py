@@ -191,7 +191,21 @@ def main():
                 elif frag and frag not in inspectors[target_page].ids:
                     errors.append(f"search.json entry {idx} ({title}): missing anchor #{frag} in {target_page}")
 
-        for asset in ("site.css", "site.js", "favicon.svg", "feed.xml", "sitemap.xml", "robots.txt", "404.html", "notes/index.html"):
+        for asset in (
+            "site.css",
+            "site.js",
+            "favicon.svg",
+            "feed.xml",
+            "sitemap.xml",
+            "robots.txt",
+            "404.html",
+            "notes/index.html",
+            "install.sh",
+            "screenshots/dial.png",
+            "screenshots/door.png",
+            "screenshots/desk.png",
+            "screenshots/deck.png",
+        ):
             if not (out_dir / asset).is_file():
                 errors.append(f"missing generated file {asset}")
 

@@ -394,4 +394,26 @@ fn write_notes_and_extras(site: *const kitsite.Site) {
   fs.write_all(path.join(scratch, site.output, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://17robots.github.io/sitemap.xml\n") catch err {
     console.eprintln("hub-site: robots.txt: {}", err)
   }
+
+  // 7. /install.sh (one-shot verified suite installer)
+  copy_asset(scratch, path.join(scratch, site.root, "site/assets/install.sh"), path.join(scratch, site.output, "install.sh"), 128 * mem.KiB)
+
+  // 8. /screenshots/*.png (live web console screenshots)
+  shots_dir := path.join(scratch, site.output, "screenshots")
+  fs.make_directory(shots_dir) catch {}
+  shot_names: [4][]const u8 = ["dial.png", "door.png", "desk.png", "deck.png"]
+  for sn in shot_names {
+    src_p := path.join(scratch, site.root, strings.format(scratch, "site/assets/screenshots/{}", sn))
+    copy_asset(scratch, src_p, path.join(scratch, shots_dir, sn), 4 * mem.MiB)
+  }
+}
+
+fn copy_asset(arena: *mem.Arena, src: []const u8, dst: []const u8, max_bytes: usize) {
+  data := fs.read_all(arena, src, max_bytes) catch err {
+    console.eprintln("hub-site: read {}: {}", src, err)
+    return
+  }
+  fs.write_all(dst, data) catch err {
+    console.eprintln("hub-site: write {}: {}", dst, err)
+  }
 }
