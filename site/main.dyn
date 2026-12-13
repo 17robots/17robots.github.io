@@ -177,10 +177,10 @@ fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) {
   kitsite.raw(o, "<main id=\"dcf-content\">\n")
 
   // Hero band
-  kitsite.raw(o, "<section class=\"band band-hero\">\n<div class=\"band-inner hero\">\n<div class=\"pitch\">\n<a class=\"release-pill\" href=\"../docs/ecosystem.html\"><span class=\"dot\" aria-hidden=\"true\"></span><span>11 Native Projects</span><span class=\"sep\" aria-hidden=\"true\">&#183;</span><span>Pure Dyn &#183; Typed DCF &#8594;</span></a>\n<h1>Native software, built from the language up.</h1>\n<p class=\"lead\">")
+  kitsite.raw(o, "<section class=\"band band-hero\">\n<div class=\"band-inner hero\">\n<div class=\"pitch\">\n<a class=\"release-pill\" href=\"../notes/why-i-built-this.html\"><span class=\"dot\" aria-hidden=\"true\"></span><span>Start With One Binary</span><span class=\"sep\" aria-hidden=\"true\">&#183;</span><span>Why I built this &#8594;</span></a>\n<h1>Small native tools, built from the language up.</h1>\n<p class=\"lead\">")
   kitsite.text(o, ToolsTagline)
-  kitsite.raw(o, "</p>\n<p class=\"actions\"><a class=\"button primary\" href=\"#projects\">Explore All Tools</a><a class=\"button\" href=\"#quickstart\">0–5 Line Quickstarts</a><a class=\"button\" href=\"../docs/stack.html\">How It Fits</a><a class=\"button\" href=\"../docs/install.html\">Install Guide</a></p>\n")
-  kitsite.raw(o, "<div class=\"hero-install\">\n<div class=\"install-box\"><span class=\"prompt\" aria-hidden=\"true\">$</span><code id=\"hub-install-cmd\">brew tap 17robots/tap &amp;&amp; brew install dcf dam desk dial door draw deck</code><button type=\"button\" class=\"install-copy\" data-copy-target=\"hub-install-cmd\" aria-label=\"Copy install command\">Copy</button></div>\n<p class=\"install-meta\">Also via <a href=\"../docs/install.html\">mise &amp; curl install.sh</a> &#183; <a href=\"https://github.com/17robots/starter-stack\">7-stage starter-stack &#8599;</a> &#183; Ed25519 signed &amp; SLSA attested</p>\n</div>\n</div>\n")
+  kitsite.raw(o, "</p>\n<p class=\"actions\"><a class=\"button primary\" href=\"#start\">Start With One Tool</a><a class=\"button\" href=\"#quickstart\">0–5 Line Quickstarts</a><a class=\"button\" href=\"#projects\">All 11 Projects</a><a class=\"button\" href=\"../docs/install.html\">Install Guide</a></p>\n")
+  kitsite.raw(o, "<div class=\"hero-install\">\n<div class=\"install-box\"><span class=\"prompt\" aria-hidden=\"true\">$</span><code id=\"hub-install-cmd\">brew tap 17robots/tap &amp;&amp; brew install deck</code><button type=\"button\" class=\"install-copy\" data-copy-target=\"hub-install-cmd\" aria-label=\"Copy install command\">Copy</button></div>\n<p class=\"install-meta\">Pick one or install all 7 via <a href=\"../docs/install.html\">Homebrew, mise &amp; install.sh</a> &#183; <a href=\"https://github.com/17robots/starter-stack\">10-second live demo (starter-stack) &#8599;</a></p>\n</div>\n</div>\n")
 
   // Interactive code showcase
   kitsite.raw(o, "<div class=\"hero-code\">\n<div class=\"hero-window\">\n<div class=\"hero-chrome\"><span class=\"dots\" aria-hidden=\"true\"><i></i><i></i><i></i></span><div class=\"hero-tabs\" role=\"tablist\" aria-label=\"17robots code examples\">")
@@ -216,33 +216,33 @@ fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) {
   kitsite.raw(o, "<div class=\"stat\"><span class=\"stat-n\">Ed25519</span><span class=\"stat-l\">Signed Checksums, SBOMs &amp; Build Provenance</span></div>\n")
   kitsite.raw(o, "</div>\n</div>\n</section>\n")
 
-  // Filterable project directory
-  kitsite.raw(o, "<section id=\"projects\" class=\"band band-projects\">\n<div class=\"band-inner\">\n<div class=\"section-head\">\n<div>\n<h2 class=\"band-title\">The 17robots Ecosystem</h2>\n<p class=\"band-sub\">Every tool compiles to a fast native binary. Use one standalone today, or compose the full stack from laptop editor to production fleet.</p>\n</div>\n")
-  kitsite.raw(o, "<div class=\"filter-bar\" role=\"tablist\" aria-label=\"Filter projects by category\">")
-  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"filter-btn active\" data-filter=\"all\">All <span>11</span></button>")
-  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"filter-btn\" data-filter=\"lang\">Language &amp; Config <span>3</span></button>")
-  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"filter-btn\" data-filter=\"infra\">Infrastructure <span>6</span></button>")
-  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"filter-btn\" data-filter=\"apps\">Apps &amp; Editors <span>2</span></button>")
-  kitsite.raw(o, "</div>\n</div>\n<div class=\"tool-grid\" id=\"project-grid\">\n")
-  for i in 0..Projects.len {
-    render_project_card(o, &Projects[i])
-  }
-  kitsite.raw(o, "</div>\n</div>\n</section>\n")
-
-  // Standalone entry points
-  kitsite.raw(o, "<section id=\"start\" class=\"band band-start\">\n<div class=\"band-inner\">\n<h2 class=\"band-title\">Start Where It Hurts Most</h2>\n<p class=\"band-sub\">You never have to swap out your whole stack at once. Each tool solves a sharp standalone problem on day one alongside Docker, Terraform, AWS, or your existing workflow.</p>\n<div class=\"start-grid\">\n")
-  start_card(o, "start-dcf", "Tired of YAML & HCL typos?", "Start with DCF", "Drop schema-checked configs with units (512MiB, 30s) and instant LSP autocomplete into any project.", "mise use -g github:17robots/dcf", "https://17robots.github.io/dcf/", "Explore DCF")
-  start_card(o, "start-deck", "Outgrowing just & CI glue?", "Start with Deck", "Run typed recipes locally like just, then promote the exact same deck.dcf to a gated server with approvals.", "mise use -g github:17robots/deck", "https://17robots.github.io/deck/", "Explore Deck")
-  start_card(o, "start-door", "Want zero public SSH ports?", "Start with Door", "Dial outbound connectors from private homelabs or cloud VPCs for JIT-approved SSH, Postgres & HTTP tunnels.", "mise use -g github:17robots/door", "https://17robots.github.io/door/", "Explore Door")
-  start_card(o, "start-trackr", "Want a fast local-first workspace?", "Trackr (Private Preview)", "Single-binary desktop & server vault with text, canvas & collection views, offline sync, and an AI MCP server.", "trackr serve ~/Trackr --port 7331", "../docs/apps.html#trackr", "Read overview")
+  // Standalone entry points FIRST so strangers aren't hit by an 11-card catalog
+  kitsite.raw(o, "<section id=\"start\" class=\"band band-start\">\n<div class=\"band-inner\">\n<h2 class=\"band-title\">Pick One Tool First</h2>\n<p class=\"band-sub\">You are not supposed to swap your whole stack on day one. Every tool is a standalone single binary that works alongside Docker, Terraform, AWS, or your existing setup &mdash; or launch all four populated web consoles locally in 10 seconds with <code>starter-stack</code>.</p>\n<div class=\"start-grid\">\n")
+  start_card(o, "start-deck", "Task Runner & Pipelines · replaces just / Spacelift", "Deck", "Run typed recipes locally in 4 lines, then promote the exact same deck.dcf to a zero-JS approval-gated server.", "brew tap 17robots/tap && brew install deck", "https://17robots.github.io/deck/", "Explore Deck")
+  start_card(o, "start-door", "Zero-Trust Access · replaces Teleport / Bastions", "Door", "Zero public SSH ports: outbound connectors from private networks, JIT peer approvals, DB tunnels & browser app launcher.", "brew tap 17robots/tap && brew install door", "https://17robots.github.io/door/", "Explore Door")
+  start_card(o, "start-dial", "Secrets, KMS & 2FA · replaces Vault / SOPS / Doppler", "Dial", "Zero-config local vault (`dial server --dev`), `dial run` secret injection, SOPS-style git encryption, and personal 2FA.", "brew tap 17robots/tap && brew install dial", "https://17robots.github.io/dial/", "Explore Dial")
+  start_card(o, "start-demo", "Try All 4 Live Portals Locally · 10-Second Playground", "Starter Stack Demo", "Clone starter-stack and run one command to boot populated Dial, Door, Desk & Deck web consoles wired together with the Suite Switcher.", "mise exec -- deck run demo", "https://github.com/17robots/starter-stack", "Open starter-stack")
   kitsite.raw(o, "</div>\n")
-  kitsite.raw(o, "<div class=\"migrate-box\">\n<div class=\"migrate-head\"><strong>Coming from existing tools? Try it on a repo you already have:</strong><a href=\"https://github.com/17robots/starter-stack\">Or walk through starter-stack (Stages 1&ndash;7) &#8599;</a></div>\n<div class=\"migrate-grid\">\n")
+  kitsite.raw(o, "<div class=\"migrate-box\">\n<div class=\"migrate-head\"><strong>Coming from existing tools? Try it on a repo you already have:</strong><a href=\"../notes/why-i-built-this.html\">Read: Why I built this &#8594;</a></div>\n<div class=\"migrate-grid\">\n")
   kitsite.raw(o, "<div class=\"migrate-row\"><span class=\"migrate-from\">Terraform / OpenTofu</span><code>dam convert . --out stack.dcf</code><span class=\"migrate-note\">+ <code>dam state import-tfstate</code> to adopt live state</span></div>\n")
   kitsite.raw(o, "<div class=\"migrate-row\"><span class=\"migrate-from\">Docker Compose / K8s / Helm</span><code>desk import compose.yml -o cluster.dcf</code><span class=\"migrate-note\">also accepts K8s YAML &amp; <code>--helm CHART</code></span></div>\n")
   kitsite.raw(o, "<div class=\"migrate-row\"><span class=\"migrate-from\">Vault / Doppler / SOPS</span><code>dial server --dev</code><span class=\"migrate-note\">Vault Transit-compatible KMS + <code>dial run</code> + <code>dial encrypt</code></span></div>\n")
   kitsite.raw(o, "<div class=\"migrate-row\"><span class=\"migrate-from\">Bastion / VPN / Twingate</span><code>door init door.dcf &amp;&amp; door server --dev</code><span class=\"migrate-note\">browser app launcher + outbound connectors + JIT approvals</span></div>\n")
   kitsite.raw(o, "<div class=\"migrate-row\"><span class=\"migrate-from\">Makefile / justfile / Spacelift</span><code>deck init &amp;&amp; deck list</code><span class=\"migrate-note\">same <code>deck.dcf</code> runs locally and on a gated server</span></div>\n")
   kitsite.raw(o, "</div>\n</div>\n</div>\n</section>\n")
+
+  // Filterable project directory (grouped with clear plain-English job badges)
+  kitsite.raw(o, "<section id=\"projects\" class=\"band band-projects\">\n<div class=\"band-inner\">\n<div class=\"section-head\">\n<div>\n<h2 class=\"band-title\">Every Tool &amp; Its Job</h2>\n<p class=\"band-sub\">Yes, most of the names start with &ldquo;D&rdquo; &mdash; here is the plain-English map of what each binary actually does, plus the language and desktop apps underneath.</p>\n</div>\n")
+  kitsite.raw(o, "<div class=\"filter-bar\" role=\"tablist\" aria-label=\"Filter projects by category\">")
+  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"filter-btn active\" data-filter=\"all\">All <span>11</span></button>")
+  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"filter-btn\" data-filter=\"infra\">Infrastructure <span>6</span></button>")
+  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"filter-btn\" data-filter=\"lang\">Language &amp; Config <span>3</span></button>")
+  kitsite.raw(o, "<button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"filter-btn\" data-filter=\"apps\">Apps &amp; Editors <span>2</span></button>")
+  kitsite.raw(o, "</div>\n</div>\n<div class=\"tool-grid\" id=\"project-grid\">\n")
+  for i in 0..Projects.len {
+    render_project_card(o, &Projects[i])
+  }
+  kitsite.raw(o, "</div>\n</div>\n</section>\n")
 
   // Bare-minimum quickstart band
   kitsite.raw(o, "<section id=\"quickstart\" class=\"band band-quickstart\">\n<div class=\"band-inner\">\n<h2 class=\"band-title\">Bare-Minimum Quickstart (0&ndash;5 lines per tool)</h2>\n<p class=\"band-sub\">Every tool starts with zero boilerplate and one verified command &mdash; no Helm charts, state bootstrap scripts, or YAML pyramids required.</p>\n<div class=\"qs-grid\">\n")
