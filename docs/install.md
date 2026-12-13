@@ -47,7 +47,6 @@ Every 17robots tool embeds its own DCF schemas. Run `<tool> schemas` once to reg
 draw schemas
 dam schemas
 desk schemas
-dial schemas
 door schemas
 deck schemas
 ```
@@ -58,6 +57,7 @@ Then start any configuration file with a schema directive:
 //@schema $dam/stack
 //@schema $desk/cluster
 //@schema $draw/recipe
+//@schema $door/config
 //@schema $deck/deck.schema.dcf
 ```
 
@@ -71,6 +71,22 @@ Canonical Tree-sitter grammars are maintained separately:
 
 - [17robots/tree-sitter-dyn](https://github.com/17robots/tree-sitter-dyn) — Dyn language grammar and highlight queries
 - [17robots/tree-sitter-dcf](https://github.com/17robots/tree-sitter-dcf) — DCF configuration grammar and schema queries
+
+## Shell Tab Completions
+
+Every tool generates `bash`, `zsh`, and `fish` completions (including dynamic `deck.dcf` recipe names in `deck`):
+
+```sh
+# bash (~/.bashrc) or zsh (~/.zshrc)
+for t in dam desk dial door draw deck; do eval "$($t completions bash)"; done
+
+# fish (~/.config/fish/config.fish)
+for t in dam desk dial door draw deck; $t completions fish | source; end
+```
+
+## Starter Example Repo
+
+Clone **[17robots/starter-stack](https://github.com/17robots/starter-stack)** for a locked, CI-tested walkthrough that starts with a single `deck.dcf` (`stages/01-deck/`) and builds up step by step through `draw`, `desk`, `dial`, `door`, and `dam`.
 
 ## Self-Updating Tools
 

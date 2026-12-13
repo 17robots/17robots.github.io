@@ -83,3 +83,21 @@ workloads = [
 ### 6. Gate Changes with Deck
 
 [Deck](https://17robots.github.io/deck/) uses one `deck.dcf` file both locally (like `just`) and on a server as a change-managed pipeline service. Steps before an `approve` gate run first, their artifacts are SHA-256 bound, and protected approval gates cannot be removed or bypassed by a pull request commit. Every action is recorded in a keyed HMAC audit chain.
+
+## Try the Progressive Example (`starter-stack`)
+
+Want to see all 6 tools working together — starting simple and layering one tool at a time? Clone **[17robots/starter-stack](https://github.com/17robots/starter-stack)**:
+
+1. **Stage 1 (`stages/01-deck/`)** — 1 file (`deck.dcf`) to run and test a zero-dep HTTP service.
+2. **Stage 2 (`stages/02-draw/`)** — add a non-root OCI image recipe (`app.image.dcf`).
+3. **Stage 3 (`stages/03-desk/`)** — run and health-check the container with `desk`.
+4. **Stage 4 (`stages/04-dial/`)** — move runtime secrets to `dial://app/signing_secret` + admission policies.
+5. **Stage 5 (`stages/05-door/`)** — put the app and control plane behind audited zero-trust browser & CLI access.
+6. **Stage 6 (`stages/06-dam/` + repo root)** — standalone `dam` stack, then the complete 10-resource declarative stack with policy guardrails, offline mocked tests, and an approval-gated `deck` deploy pipeline.
+
+```sh
+git clone https://github.com/17robots/starter-stack.git
+cd starter-stack
+mise trust && mise install
+mise exec -- deck run validate && mise exec -- deck run test
+```
