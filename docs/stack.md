@@ -94,6 +94,7 @@ Want to see all 6 tools working together — starting simple and layering one to
 4. **Stage 4 (`stages/04-dial/`)** — move runtime secrets to `dial://app/signing_secret` + admission policies.
 5. **Stage 5 (`stages/05-door/`)** — put the app and control plane behind audited zero-trust browser & CLI access.
 6. **Stage 6 (`stages/06-dam/` + repo root)** — standalone `dam` stack, then the complete 10-resource declarative stack with policy guardrails, offline mocked tests, and an approval-gated `deck` deploy pipeline.
+7. **Stage 7 (`stages/07-cloud-production/`)** — full AWS + Cloudflare + SSH production stack showing everything `dam` provisions *outside* `desk` (VPC, managed RDS Postgres, S3, ECR, IAM, DNS, EC2 VMs, host sysctl), installing `dial`/`desk`/`door` over SSH, generating the RDS password inside `dial`, and handing workloads off to `desk.apply`.
 
 ```sh
 git clone https://github.com/17robots/starter-stack.git
