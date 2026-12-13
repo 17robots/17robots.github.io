@@ -22,6 +22,13 @@ const HeroInfraSample: []const u8 = "# One typed config language from image bake
 
 const HeroAppsSample: []const u8 = "# Native daily-driver apps built with the same Dyn toolchain\ndna ~/projects/api                           # OpenGL or --tui modal editor\ntrackr serve ~/Trackr --port 7331            # local-first vaults + AI MCP\ntrackr-desktop ~/Trackr/personal.trackr      # single-binary native app\ndcf lsp                                      # schema completion in any IDE\n"
 
+const QsDialConfig: []const u8 = "// 0 lines of config needed for `dial server --dev`\n// Optional 1-line SOPS-style secret file (secrets.dcf):\ndb_pass = \"super-secret\"\n"
+const QsDoorConfig: []const u8 = "//@schema $door/config\ntargets {\n  \"prod-db\" { protocol = postgres, address = \"10.20.0.21:5432\" }\n}\n"
+const QsDeskConfig: []const u8 = "//@schema $desk/cluster\nname = my-app\nworkloads {\n  web { image = \"docker.io/library/nginx:alpine\", port = 80 }\n}\n"
+const QsDrawConfig: []const u8 = "//@schema $draw/recipe\nname = my-app\nfrom = \"docker.io/library/alpine:3.20\"\ncmd = \"echo hello from draw\"\n"
+const QsDamConfig: []const u8 = "//@schema $dam/stack\nname = local-net\nresources {\n  app_net { kind = podman.network, name = myapp_net }\n}\n"
+const QsDeckConfig: []const u8 = "//@schema $deck/deck.schema.dcf\nrecipes {\n  hello { cmd = [echo, \"hello from deck\"] }\n}\n"
+
 const VerifySnippet: []const u8 = "# Ed25519 key 13081604649E754A\nminisign -Vm SHA256SUMS.txt \\\n  -P RWRKdZ5kBBYIE4uzvPmLWJJbB97SPP7NxGiTYpUy3BJaouSl7H5vx/ix\nsha256sum -c --ignore-missing SHA256SUMS.txt\ngh attestation verify TOOL-VERSION-linux-x86_64.tar.gz -R 17robots/TOOL \\\n  --signer-workflow 17robots/kit/.github/workflows/release.yml\n"
 
 const TopTabs: [4]kitsite.NavLink = [
@@ -116,6 +123,28 @@ fn arch_node(o: *kitsite.Out, href: []const u8, role: []const u8, name: []const 
   kitsite.raw(o, "</span></a>\n")
 }
 
+fn quickstart_card(o: *kitsite.Out, id: []const u8, name: []const u8, badge: []const u8, filename: []const u8, config: []const u8, cmd: []const u8, note: []const u8, href: []const u8) {
+  kitsite.raw(o, "<article class=\"qs-card\">\n<div class=\"qs-head\">\n<div class=\"qs-title\"><a href=\"")
+  kitsite.text(o, href)
+  kitsite.raw(o, "\">")
+  kitsite.text(o, name)
+  kitsite.raw(o, "</a><span class=\"qs-file\">")
+  kitsite.text(o, filename)
+  kitsite.raw(o, "</span></div>\n<span class=\"qs-badge\">")
+  kitsite.text(o, badge)
+  kitsite.raw(o, "</span>\n</div>\n<div class=\"code qs-code\" data-lang=\"dcf\"><pre><code>")
+  kitsite.highlight_dcf(o, bytes.trim_right(config))
+  kitsite.raw(o, "</code></pre></div>\n<div class=\"install-box qs-cmd\"><span class=\"prompt\" aria-hidden=\"true\">$</span><code id=\"")
+  kitsite.text(o, id)
+  kitsite.raw(o, "\">")
+  kitsite.text(o, cmd)
+  kitsite.raw(o, "</code><button type=\"button\" class=\"install-copy\" data-copy-target=\"")
+  kitsite.text(o, id)
+  kitsite.raw(o, "\" aria-label=\"Copy command\">Copy</button></div>\n<p class=\"qs-note\">")
+  kitsite.text(o, note)
+  kitsite.raw(o, "</p>\n</article>\n")
+}
+
 fn render_tools_footer(o: *kitsite.Out, prefix: []const u8) {
   kitsite.raw(o, "</main>\n<div class=\"band-foot\"><div class=\"band-inner\">\n<div class=\"foot-grid\">\n")
   kitsite.raw(o, "<div class=\"foot-brand\"><div class=\"brand\">")
@@ -150,7 +179,7 @@ fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) {
   // Hero band
   kitsite.raw(o, "<section class=\"band band-hero\">\n<div class=\"band-inner hero\">\n<div class=\"pitch\">\n<a class=\"release-pill\" href=\"../docs/ecosystem.html\"><span class=\"dot\" aria-hidden=\"true\"></span><span>11 Native Projects</span><span class=\"sep\" aria-hidden=\"true\">&#183;</span><span>Pure Dyn &#183; Typed DCF &#8594;</span></a>\n<h1>Native software, built from the language up.</h1>\n<p class=\"lead\">")
   kitsite.text(o, ToolsTagline)
-  kitsite.raw(o, "</p>\n<p class=\"actions\"><a class=\"button primary\" href=\"#projects\">Explore All Tools</a><a class=\"button\" href=\"../docs/stack.html\">How It Fits</a><a class=\"button\" href=\"../docs/install.html\">Install Guide</a></p>\n")
+  kitsite.raw(o, "</p>\n<p class=\"actions\"><a class=\"button primary\" href=\"#projects\">Explore All Tools</a><a class=\"button\" href=\"#quickstart\">0–5 Line Quickstarts</a><a class=\"button\" href=\"../docs/stack.html\">How It Fits</a><a class=\"button\" href=\"../docs/install.html\">Install Guide</a></p>\n")
   kitsite.raw(o, "<div class=\"hero-install\">\n<div class=\"install-box\"><span class=\"prompt\" aria-hidden=\"true\">$</span><code id=\"hub-install-cmd\">mise use -g github:17robots/dcf github:17robots/draw github:17robots/dam github:17robots/desk github:17robots/dial github:17robots/door github:17robots/deck</code><button type=\"button\" class=\"install-copy\" data-copy-target=\"hub-install-cmd\" aria-label=\"Copy install command\">Copy</button></div>\n<p class=\"install-meta\">Adopt any tool standalone &#183; Ed25519 signed releases &amp; GitHub provenance &#183; <a href=\"../docs/site-generator.html\">Site built in pure Dyn</a></p>\n</div>\n</div>\n")
 
   // Interactive code showcase
@@ -207,6 +236,16 @@ fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) {
   start_card(o, "start-door", "Want zero public SSH ports?", "Start with Door", "Dial outbound connectors from private homelabs or cloud VPCs for JIT-approved SSH, Postgres & HTTP tunnels.", "mise use -g github:17robots/door", "https://17robots.github.io/door/", "Explore Door")
   start_card(o, "start-trackr", "Want a fast local-first workspace?", "Trackr (Private Preview)", "Single-binary desktop & server vault with text, canvas & collection views, offline sync, and an AI MCP server.", "trackr serve ~/Trackr --port 7331", "../docs/apps.html#trackr", "Read overview")
   kitsite.raw(o, "</div>\n</div>\n</section>\n")
+
+  // Bare-minimum quickstart band
+  kitsite.raw(o, "<section id=\"quickstart\" class=\"band band-quickstart\">\n<div class=\"band-inner\">\n<h2 class=\"band-title\">Bare-Minimum Quickstart (0&ndash;5 lines per tool)</h2>\n<p class=\"band-sub\">Every tool starts with zero boilerplate and one verified command &mdash; no Helm charts, state bootstrap scripts, or YAML pyramids required.</p>\n<div class=\"qs-grid\">\n")
+  quickstart_card(o, "qs-cmd-dial", "Dial", "0 lines · :8200/ui", "no config required", QsDialConfig, "dial server --dev", "Auto-unsealed dev vault & Web Console at http://127.0.0.1:8200/ui (token: dial-dev-root).", "https://17robots.github.io/dial/")
+  quickstart_card(o, "qs-cmd-door", "Door", "0–4 lines · :9200/ui", "door.dcf", QsDoorConfig, "door server --dev --config door.dcf", "Zero-trust gateway & Web Console at http://127.0.0.1:9200/ui (token: door-dev-admin); --config is optional.", "https://17robots.github.io/door/")
+  quickstart_card(o, "qs-cmd-desk", "Desk", "5 lines · :7443/ui", "cluster.dcf", QsDeskConfig, "desk server --dev", "Local control plane & Web Console at http://127.0.0.1:7443/ui (token: desk-dev-token), or run `desk dev cluster.dcf`.", "https://17robots.github.io/desk/")
+  quickstart_card(o, "qs-cmd-draw", "Draw", "4 lines · OCI", "image.dcf", QsDrawConfig, "draw build image.dcf", "Single-stage OCI recipe (`target` defaults to oci). Preview with `draw render image.dcf`.", "https://17robots.github.io/draw/")
+  quickstart_card(o, "qs-cmd-dam", "Dam", "5 lines · IaC", "infra.dcf", QsDamConfig, "dam plan infra.dcf && dam apply infra.dcf", "Auto-discovers dam-provider-podman on PATH with local SQLite state — no backend block needed.", "https://17robots.github.io/dam/")
+  quickstart_card(o, "qs-cmd-deck", "Deck", "4 lines · :9300/ui", "deck.dcf", QsDeckConfig, "deck server --dev", "Local runner (`deck hello`) + zero-JS portal at http://127.0.0.1:9300/ui with gated approvals.", "https://17robots.github.io/deck/")
+  kitsite.raw(o, "</div>\n<div class=\"qs-portals\">\n<div class=\"qs-portals-head\"><span class=\"arch-role\">Unified Web Portals &middot; kit/ui</span><strong>Simple | Full mode across Dial, Door, Desk &amp; Deck</strong></div>\n<p>All four server portals share one cohesive <strong>Dark / Light / Warm</strong> design system with zero external runtime dependencies. Every console opens in <strong>Simple</strong> mode for everyday workflows and toggles to <strong>Full</strong> mode in one click for KMS/PKI, JIT approvals, RBAC policies, and tamper-evident audit chains. Set <code>DIAL_UI_URL</code>, <code>DOOR_UI_URL</code>, <code>DESK_UI_URL</code>, or <code>DECK_UI_URL</code> to surface the <strong>17robots suite</strong> switcher in every sidebar.</p>\n</div>\n</div>\n</section>\n")
 
   // Matte charcoal principles band
   kitsite.raw(o, "<section class=\"band band-why\">\n<div class=\"band-inner\">\n<h2 class=\"band-title\">Built From First Principles</h2>\n<div class=\"why-grid\">\n")

@@ -1314,6 +1314,105 @@ tr:last-child td { border-bottom: 0; }
 .start-pitch { margin: 0 0 0.95rem; color: var(--fg-soft); font-size: 0.9rem; line-height: 1.54; flex: 1; }
 .start-cmd { margin-bottom: 0.85rem; background: var(--bg-raised); }
 
+/* ------------------------------------------- bare-minimum quickstarts --- */
+
+.band-quickstart { background: var(--bg-band-alt); border-bottom: 1px solid var(--line); }
+.qs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+.qs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg-raised);
+  transition: border-color 0.14s, box-shadow 0.14s;
+}
+.qs-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow);
+}
+.qs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+.qs-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.qs-title a {
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--fg);
+  text-decoration: none;
+}
+.qs-title a:hover { color: var(--accent); text-decoration: underline; }
+.qs-file {
+  color: var(--fg-faint);
+  font: 500 0.75rem/1.2 var(--mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qs-badge {
+  flex-shrink: 0;
+  padding: 0.18rem 0.48rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--bg-side);
+  color: var(--fg-soft);
+  font: 600 0.7rem/1.2 var(--mono);
+  white-space: nowrap;
+}
+.qs-code {
+  margin: 0;
+  flex: 1;
+}
+.qs-code pre {
+  padding: 0.72rem 0.9rem;
+  font-size: 0.77rem;
+  line-height: 1.5;
+}
+.qs-cmd { margin: 0; background: var(--bg-side); }
+.qs-note {
+  margin: 0;
+  color: var(--fg-soft);
+  font-size: 0.82rem;
+  line-height: 1.48;
+}
+.qs-portals {
+  margin-top: 1.25rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg-raised);
+}
+.qs-portals-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem 0.85rem;
+  margin-bottom: 0.4rem;
+}
+.qs-portals-head strong { font-size: 0.98rem; font-weight: 700; color: var(--fg); }
+.qs-portals p {
+  margin: 0;
+  color: var(--fg-soft);
+  font-size: 0.88rem;
+  line-height: 1.56;
+}
+.qs-portals code {
+  font-size: 0.8rem;
+}
+
 /* ----------------------------------------------------- principles band --- */
 
 .band-why {
@@ -1525,7 +1624,7 @@ tr:last-child td { border-bottom: 0; }
   .personal-main { padding: 2.75rem 1.15rem 2.5rem; }
   .now-list li, .work-list a, .notes-list a { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
   .band { padding: 2.75rem 1rem; }
-  .tool-grid, .start-grid, .domain-grid, .foot-grid, .arch-flow, .arch-pair, .arch-foundations { grid-template-columns: minmax(0, 1fr); }
+  .tool-grid, .start-grid, .qs-grid, .domain-grid, .foot-grid, .arch-flow, .arch-pair, .arch-foundations { grid-template-columns: minmax(0, 1fr); }
   .pager { grid-template-columns: minmax(0, 1fr); }
   .pager .next { grid-column: 1; }
   .code pre { padding: 0.75rem 0.85rem; font-size: 0.8rem; }
