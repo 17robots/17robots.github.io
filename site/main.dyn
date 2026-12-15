@@ -3,7 +3,6 @@
 // (tools/index.html), companion guides (docs/*.html), and search.json.
 // Usage: hub-site ROOT OUTPUT
 
-use "core/bytes"
 use "heap/mem"
 use "heap/path"
 use "heap/strings"
@@ -11,54 +10,48 @@ use "std/console"
 use "std/fs"
 use kitsite "../deps/kit/site"
 
-const HomeTagline: []const u8 = "Matthew Dray (17robots) in Ohio — yell at the computer, not the rubber duck. Making native software, languages, homelab tools, and local-first apps."
-const ToolsTagline: []const u8 = "Native systems tools, typed infrastructure primitives, and local-first apps written in Dyn and configured with DCF — zero external runtimes, signed single binaries."
+const HomeTagline: str = "Matthew Dray (17robots) in Ohio — yell at the computer, not the rubber duck. Making native software, languages, homelab tools, and local-first apps."
+const ToolsTagline: str = "Native systems tools, typed infrastructure primitives, and local-first apps written in Dyn and configured with DCF — zero external runtimes, signed single binaries."
 
-const HeroDynSample: []const u8 = "// Zero-runtime native tooling in Dyn\nuse \"heap/mem\"\nuse \"std/console\"\nuse \"std/fs\"\n\nfn main() i32 {\n  arena := mem.arena_alloc(0)\n  defer mem.arena_release(arena)\n\n  manifest := fs.read_all(arena, \"stack.dcf\", 64 * mem.KiB) catch {\n    console.eprintln(\"failed to read stack.dcf\")\n    return 1\n  }\n  console.println(\"loaded {} bytes\", manifest.len)\n  return 0\n}\n"
+const HeroDynSample: str = "// Zero-runtime native tooling in Dyn\nuse \"heap/mem\"\nuse \"std/console\"\nuse \"std/fs\"\n\nfn main() i32 {\n  arena := mem.arena_alloc(0)\n  defer mem.arena_release(arena)\n\n  manifest := fs.read_all(arena, \"stack.dcf\", 64 * mem.KiB) catch {\n    console.eprintln(\"failed to read stack.dcf\")\n    return 1\n  }\n  console.println(\"loaded {} bytes\", manifest.len)\n  return 0\n}\n"
 
-const HeroDcfSample: []const u8 = "//@schema $desk/cluster\nname = prod-edge\ninfra = \"../dam/prod.dcf\"\n\nresources = [\n  { kind = postgres, name = main, spec { version = \"16\", storage = 80GiB } }\n]\n\nworkloads = [\n  {\n    extend \"./base/api.dcf\"\n    draw = \"../draw/api.dcf\"\n    bind = [\"postgres.main\"]\n    health { kind = http, path = /healthz, interval = 5s, timeout = 1s }\n    ingress { host = \"api.example.com\", path = \"/\", port = 8080 }\n  }\n]\n"
+const HeroDcfSample: str = "//@schema $desk/cluster\nname = prod-edge\ninfra = \"../dam/prod.dcf\"\n\nresources = [\n  { kind = postgres, name = main, spec { version = \"16\", storage = 80GiB } }\n]\n\nworkloads = [\n  {\n    extend \"./base/api.dcf\"\n    draw = \"../draw/api.dcf\"\n    bind = [\"postgres.main\"]\n    health { kind = http, path = /healthz, interval = 5s, timeout = 1s }\n    ingress { host = \"api.example.com\", path = \"/\", port = 8080 }\n  }\n]\n"
 
-const HeroInfraSample: []const u8 = "# One typed config language from image bake to zero-trust access\ndraw build recipes/api.dcf --sign            # signed OCI image + SBOM\ndam plan infra/prod.dcf --detailed-exitcode  # DAG diff across cloud APIs\ndesk apply cluster.dcf --with-infra          # rolling deploy + ACME TLS\ndial run --ns prod -- ./migrate              # secrets injected in memory\ndoor connect prod-db --reason \"incident 42\"  # JIT tunnel, zero public SSH\n"
+const HeroInfraSample: str = "# One typed config language from image bake to zero-trust access\ndraw build recipes/api.dcf --sign            # signed OCI image + SBOM\ndam plan infra/prod.dcf --detailed-exitcode  # DAG diff across cloud APIs\ndesk apply cluster.dcf --with-infra          # rolling deploy + ACME TLS\ndial run --ns prod -- ./migrate              # secrets injected in memory\ndoor connect prod-db --reason \"incident 42\"  # JIT tunnel, zero public SSH\n"
 
-const HeroAppsSample: []const u8 = "# Native daily-driver apps built with the same Dyn toolchain\ndna ~/projects/api                           # OpenGL or --tui modal editor\ntrackr serve ~/Trackr --port 7331            # local-first vaults + AI MCP\ntrackr-desktop ~/Trackr/personal.trackr      # single-binary native app\ndcf lsp                                      # schema completion in any IDE\n"
+const HeroAppsSample: str = "# Native daily-driver apps built with the same Dyn toolchain\ndna ~/projects/api                           # OpenGL or --tui modal editor\ntrackr serve ~/Trackr --port 7331            # local-first vaults + AI MCP\ntrackr-desktop ~/Trackr/personal.trackr      # single-binary native app\ndcf lsp                                      # schema completion in any IDE\n"
 
-const QsDialConfig: []const u8 = "// 0 lines of config needed for `dial server --dev`\n// Optional 1-line SOPS-style secret file (secrets.dcf):\ndb_pass = \"super-secret\"\n"
-const QsDoorConfig: []const u8 = "//@schema $door/config\ntargets {\n  \"prod-db\" { protocol = postgres, address = \"10.20.0.21:5432\" }\n}\n"
-const QsDeskConfig: []const u8 = "//@schema $desk/cluster\nname = my-app\nworkloads {\n  web { image = \"docker.io/library/nginx:alpine\", port = 80 }\n}\n"
-const QsDrawConfig: []const u8 = "//@schema $draw/recipe\nname = my-app\nfrom = \"docker.io/library/alpine:3.20\"\ncmd = \"echo hello from draw\"\n"
-const QsDamConfig: []const u8 = "//@schema $dam/stack\nname = local-net\nresources {\n  app_net { kind = podman.network, name = myapp_net }\n}\n"
-const QsDeckConfig: []const u8 = "//@schema $deck/deck.schema.dcf\nrecipes {\n  hello { cmd = [echo, \"hello from deck\"] }\n}\n"
+const QsDialConfig: str = "// 0 lines of config needed for `dial server --dev`\n// Optional 1-line SOPS-style secret file (secrets.dcf):\ndb_pass = \"super-secret\"\n"
+const QsDoorConfig: str = "//@schema $door/config\ntargets {\n  \"prod-db\" { protocol = postgres, address = \"10.20.0.21:5432\" }\n}\n"
+const QsDeskConfig: str = "//@schema $desk/cluster\nname = my-app\nworkloads {\n  web { image = \"docker.io/library/nginx:alpine\", port = 80 }\n}\n"
+const QsDrawConfig: str = "//@schema $draw/recipe\nname = my-app\nfrom = \"docker.io/library/alpine:3.20\"\ncmd = \"echo hello from draw\"\n"
+const QsDamConfig: str = "//@schema $dam/stack\nname = local-net\nresources {\n  app_net { kind = podman.network, name = myapp_net }\n}\n"
+const QsDeckConfig: str = "//@schema $deck/deck.schema.dcf\nrecipes {\n  hello { cmd = [echo, \"hello from deck\"] }\n}\n"
 
-const VerifySnippet: []const u8 = "# Ed25519 key 13081604649E754A\nminisign -Vm SHA256SUMS.txt \\\n  -P RWRKdZ5kBBYIE4uzvPmLWJJbB97SPP7NxGiTYpUy3BJaouSl7H5vx/ix\nsha256sum -c --ignore-missing SHA256SUMS.txt\ngh attestation verify TOOL-VERSION-linux-x86_64.tar.gz -R 17robots/TOOL \\\n  --signer-workflow 17robots/kit/.github/workflows/release.yml\n"
+const VerifySnippet: str = "# Ed25519 key 13081604649E754A\nminisign -Vm SHA256SUMS.txt \\\n  -P RWRKdZ5kBBYIE4uzvPmLWJJbB97SPP7NxGiTYpUy3BJaouSl7H5vx/ix\nsha256sum -c --ignore-missing SHA256SUMS.txt\ngh attestation verify TOOL-VERSION-linux-x86_64.tar.gz -R 17robots/TOOL \\\n  --signer-workflow 17robots/kit/.github/workflows/release.yml\n"
 
 const TopTabs: [4]kitsite.NavLink = [
-  kitsite.NavLink{ href: "tools/", label: "Tools", section: "tools" },
-  kitsite.NavLink{ href: "notes/", label: "Notes", section: "notes" },
-  kitsite.NavLink{ href: "docs/ecosystem.html", label: "Guides", section: "guide" },
-  kitsite.NavLink{ href: "docs/verification.html", label: "Verify", section: "reference" },
+  .{ href: "tools/", label: "Tools", section: "tools" },
+  .{ href: "notes/", label: "Notes", section: "notes" },
+  .{ href: "docs/ecosystem.html", label: "Guides", section: "guide" },
+  .{ href: "docs/verification.html", label: "Verify", section: "reference" },
 ]
 
 const SideLinks: [9]kitsite.NavLink = [
-  kitsite.NavLink{ href: "https://17robots.github.io/tools/", label: "All Tools & Stack", section: "" },
-  kitsite.NavLink{ href: "https://17robots.github.io/dyn/", label: "Dyn Language", section: "" },
-  kitsite.NavLink{ href: "https://17robots.github.io/dcf/", label: "DCF Config", section: "" },
-  kitsite.NavLink{ href: "https://17robots.github.io/draw/", label: "Draw Images", section: "" },
-  kitsite.NavLink{ href: "https://17robots.github.io/dam/", label: "Dam IaC", section: "" },
-  kitsite.NavLink{ href: "https://17robots.github.io/desk/", label: "Desk Orchestrator", section: "" },
-  kitsite.NavLink{ href: "https://17robots.github.io/dial/", label: "Dial Secrets", section: "" },
-  kitsite.NavLink{ href: "https://17robots.github.io/door/", label: "Door Access", section: "" },
-  kitsite.NavLink{ href: "https://17robots.github.io/deck/", label: "Deck Pipelines", section: "" },
+  .{ href: "https://17robots.github.io/tools/", label: "All Tools & Stack", section: "" },
+  .{ href: "https://17robots.github.io/dyn/", label: "Dyn Language", section: "" },
+  .{ href: "https://17robots.github.io/dcf/", label: "DCF Config", section: "" },
+  .{ href: "https://17robots.github.io/draw/", label: "Draw Images", section: "" },
+  .{ href: "https://17robots.github.io/dam/", label: "Dam IaC", section: "" },
+  .{ href: "https://17robots.github.io/desk/", label: "Desk Orchestrator", section: "" },
+  .{ href: "https://17robots.github.io/dial/", label: "Dial Secrets", section: "" },
+  .{ href: "https://17robots.github.io/door/", label: "Door Access", section: "" },
+  .{ href: "https://17robots.github.io/deck/", label: "Deck Pipelines", section: "" },
 ]
 
 fn render_project_card(o: *kitsite.Out, p: *const Project) {
-  primary_href := p.docs_url
-  primary_label := "Docs"
-  if primary_href.len == 0 {
-    primary_href = p.repo_url
-    primary_label = "GitHub"
-  } else if p.repo_url.len == 0 {
-    primary_label = "Overview"
-  }
+  primary_href := if p.docs_url.len == 0 { p.repo_url } else { p.docs_url }
+  primary_label := if p.docs_url.len == 0 { "GitHub" } else if p.repo_url.len == 0 { "Overview" } else { "Docs" }
 
   kitsite.raw(o, "<article class=\"tool-card\" data-cat=\"")
   kitsite.text(o, p.category)
@@ -91,7 +84,7 @@ fn render_project_card(o: *kitsite.Out, p: *const Project) {
   kitsite.raw(o, "\n</div>\n</div>\n</article>\n")
 }
 
-fn start_card(o: *kitsite.Out, id: []const u8, problem: []const u8, name: []const u8, pitch: []const u8, cmd: []const u8, href: []const u8, cta: []const u8) {
+fn start_card(o: *kitsite.Out, id: str, problem: str, name: str, pitch: str, cmd: str, href: str, cta: str) {
   kitsite.raw(o, "<div class=\"start-card\">\n<p class=\"start-problem\">")
   kitsite.text(o, problem)
   kitsite.raw(o, "</p>\n<h3>")
@@ -111,7 +104,7 @@ fn start_card(o: *kitsite.Out, id: []const u8, problem: []const u8, name: []cons
   kitsite.raw(o, " &#8594;</a>\n</div>\n")
 }
 
-fn arch_node(o: *kitsite.Out, href: []const u8, role: []const u8, name: []const u8, detail: []const u8) {
+fn arch_node(o: *kitsite.Out, href: str, role: str, name: str, detail: str) {
   kitsite.raw(o, "<a class=\"arch-node\" href=\"")
   kitsite.text(o, href)
   kitsite.raw(o, "\"><span class=\"arch-role\">")
@@ -123,7 +116,7 @@ fn arch_node(o: *kitsite.Out, href: []const u8, role: []const u8, name: []const 
   kitsite.raw(o, "</span></a>\n")
 }
 
-fn quickstart_card(o: *kitsite.Out, id: []const u8, name: []const u8, badge: []const u8, filename: []const u8, config: []const u8, cmd: []const u8, note: []const u8, href: []const u8) {
+fn quickstart_card(o: *kitsite.Out, id: str, name: str, badge: str, filename: str, config: str, cmd: str, note: str, href: str) {
   kitsite.raw(o, "<article class=\"qs-card\">\n<div class=\"qs-head\">\n<div class=\"qs-title\"><a href=\"")
   kitsite.text(o, href)
   kitsite.raw(o, "\">")
@@ -133,7 +126,7 @@ fn quickstart_card(o: *kitsite.Out, id: []const u8, name: []const u8, badge: []c
   kitsite.raw(o, "</span></div>\n<span class=\"qs-badge\">")
   kitsite.text(o, badge)
   kitsite.raw(o, "</span>\n</div>\n<div class=\"code qs-code\" data-lang=\"dcf\"><pre><code>")
-  kitsite.highlight_dcf(o, bytes.trim_right(config))
+  kitsite.highlight_dcf(o, strings.trim_right(config))
   kitsite.raw(o, "</code></pre></div>\n<div class=\"install-box qs-cmd\"><span class=\"prompt\" aria-hidden=\"true\">$</span><code id=\"")
   kitsite.text(o, id)
   kitsite.raw(o, "\">")
@@ -145,7 +138,7 @@ fn quickstart_card(o: *kitsite.Out, id: []const u8, name: []const u8, badge: []c
   kitsite.raw(o, "</p>\n</article>\n")
 }
 
-fn render_tools_footer(o: *kitsite.Out, prefix: []const u8) {
+fn render_tools_footer(o: *kitsite.Out, prefix: str) {
   kitsite.raw(o, "</main>\n<div class=\"band-foot\"><div class=\"band-inner\">\n<div class=\"foot-grid\">\n")
   kitsite.raw(o, "<div class=\"foot-brand\"><div class=\"brand\">")
   kitsite.raw(o, HubLogo)
@@ -191,19 +184,19 @@ fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) {
   kitsite.raw(o, "</div><span class=\"chrome-tag\">17robots</span></div>\n")
 
   kitsite.raw(o, "<div class=\"hero-pane\" data-pane=\"dyn\"><div class=\"code\" data-lang=\"dyn\"><pre><code>")
-  kitsite.highlight_dyn(o, bytes.trim_right(HeroDynSample))
+  kitsite.highlight_dyn(o, strings.trim_right(HeroDynSample))
   kitsite.raw(o, "</code></pre></div></div>\n")
 
   kitsite.raw(o, "<div class=\"hero-pane\" data-pane=\"dcf\" hidden><div class=\"code\" data-lang=\"dcf\"><pre><code>")
-  kitsite.highlight_dcf(o, bytes.trim_right(HeroDcfSample))
+  kitsite.highlight_dcf(o, strings.trim_right(HeroDcfSample))
   kitsite.raw(o, "</code></pre></div></div>\n")
 
   kitsite.raw(o, "<div class=\"hero-pane\" data-pane=\"infra\" hidden><div class=\"code\" data-lang=\"sh\"><pre><code>")
-  kitsite.highlight_sh(o, bytes.trim_right(HeroInfraSample))
+  kitsite.highlight_sh(o, strings.trim_right(HeroInfraSample))
   kitsite.raw(o, "</code></pre></div></div>\n")
 
   kitsite.raw(o, "<div class=\"hero-pane\" data-pane=\"apps\" hidden><div class=\"code\" data-lang=\"sh\"><pre><code>")
-  kitsite.highlight_sh(o, bytes.trim_right(HeroAppsSample))
+  kitsite.highlight_sh(o, strings.trim_right(HeroAppsSample))
   kitsite.raw(o, "</code></pre></div></div>\n")
 
   kitsite.raw(o, "<div class=\"hero-term\"><span class=\"t-prompt\">$</span> <span id=\"hero-term-cmd\" class=\"t-cmd\">dyn build . --release --output app</span><span id=\"hero-term-out\" class=\"t-out\">native binary &#183; 0 runtime deps</span></div>\n</div>\n</div>\n</div>\n")
@@ -299,7 +292,7 @@ fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) {
 
   // Release verification band
   kitsite.raw(o, "<section id=\"verify\" class=\"band band-verify\">\n<div class=\"band-inner verify-grid\">\n<div class=\"verify-copy\">\n<h2 class=\"band-title\">Signed Releases &amp; Provenance</h2>\n<p class=\"band-sub\">Every infrastructure release ships with <code>SHA256SUMS.txt</code>, an Ed25519 minisign signature (key <code>13081604649E754A</code>), a CycloneDX SBOM, and GitHub build provenance attestations.</p>\n<p class=\"actions\"><a class=\"button\" href=\"../docs/verification.html\">Verification Guide</a><a class=\"button\" href=\"../docs/site-generator.html\">How This Site Is Built</a></p>\n</div>\n<div class=\"verify-code\">\n<div class=\"code\" data-lang=\"sh\"><pre><code>")
-  kitsite.highlight_sh(o, bytes.trim_right(VerifySnippet))
+  kitsite.highlight_sh(o, strings.trim_right(VerifySnippet))
   kitsite.raw(o, "</code></pre></div>\n</div>\n</div>\n</section>\n")
 
   render_tools_footer(o, prefix)
@@ -313,10 +306,10 @@ fn write_tools_page(site: *const kitsite.Site) {
     console.eprintln("hub-site: {}: {}", tools_dir, err)
     return
   }
-  tools_out := kitsite.Out{ arena: scratch, buffer: strings.Builder{ arena: scratch } }
+  tools_out := kitsite.Out{ arena: scratch, buffer: .{ arena: scratch } }
   render_tools_page(&tools_out, site)
   dest := path.join(scratch, tools_dir, "index.html")
-  fs.write_all(dest, strings.bytes(&tools_out.buffer)) catch err {
+  fs.write_text(dest, strings.text(&tools_out.buffer)) catch err {
     console.eprintln("hub-site: {}: {}", dest, err)
   }
 }

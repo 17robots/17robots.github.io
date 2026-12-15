@@ -1,7 +1,6 @@
 // Notes archive (/notes/), individual note pages (/notes/<slug>.html),
 // Atom feed (/feed.xml), 404 page (/404.html), sitemap (/sitemap.xml), and robots.txt.
 
-use "core/bytes"
 use "heap/container/array"
 use "heap/mem"
 use "heap/path"
@@ -10,16 +9,16 @@ use "std/console"
 use "std/fs"
 use kitsite "../deps/kit/site"
 
-const SiteOrigin: []const u8 = "https://17robots.github.io"
+const SiteOrigin: str = "https://17robots.github.io"
 
 struct Note {
-  slug: []const u8,
-  date: []const u8,
-  title: []const u8,
-  summary: []const u8,
+  slug: str,
+  date: str,
+  title: str,
+  summary: str,
 }
 
-fn hub_head(o: *kitsite.Out, prefix: []const u8, title: []const u8, description: []const u8, canonical_path: []const u8) {
+fn hub_head(o: *kitsite.Out, prefix: str, title: str, description: str, canonical_path: str) {
   kitsite.raw(o, "<!doctype html>\n<html lang=\"en\" data-root=\"")
   kitsite.text(o, prefix)
   kitsite.raw(o, "\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>")
@@ -47,36 +46,36 @@ fn hub_head(o: *kitsite.Out, prefix: []const u8, title: []const u8, description:
   kitsite.raw(o, "site.js\" defer></script>\n</head>\n")
 }
 
-fn read_notes(arena: *mem.Arena, root: []const u8) []Note {
+fn read_notes(arena: *mem.Arena, root: str) []Note {
   notes := array.make_borrowing<Note>(arena)
   manifest_path := path.join(arena, root, "notes/index.txt")
-  raw := fs.read_all(arena, manifest_path, 512 * mem.KiB) catch {
+  raw := fs.read_text_bounded(arena, manifest_path, 512 * mem.KiB) catch {
     return notes.items
   }
-  lines := bytes.splitter(raw, "\n")
-  for bytes.next(&lines) {
-    line := bytes.trim(lines.item)
-    if line.len == 0 || bytes.starts_with(line, "//") { continue }
-    p1 := bytes.find_byte(line, '|') catch { continue }
+  lines := strings.splitter(raw, "\n")
+  for strings.next(&lines) {
+    line := strings.trim(lines.item)
+    if line.len == 0 || strings.starts_with(line, "//") { continue }
+    p1 := strings.find_byte(line, '|') catch { continue }
     rest1 := line[p1 + 1..]
-    p2 := bytes.find_byte(rest1, '|') catch { continue }
+    p2 := strings.find_byte(rest1, '|') catch { continue }
     rest2 := rest1[p2 + 1..]
-    p3 := bytes.find_byte(rest2, '|') catch { continue }
-    array.push(&notes, Note{
-      slug: bytes.trim(line[..p1]),
-      date: bytes.trim(rest1[..p2]),
-      title: bytes.trim(rest2[..p3]),
-      summary: bytes.trim(rest2[p3 + 1..]),
+    p3 := strings.find_byte(rest2, '|') catch { continue }
+    array.push(&notes, .{
+      slug: strings.trim(line[..p1]),
+      date: strings.trim(rest1[..p2]),
+      title: strings.trim(rest2[..p3]),
+      summary: strings.trim(rest2[p3 + 1..]),
     })
   }
   return notes.items
 }
 
-fn render_inline_md(o: *kitsite.Out, s: []const u8) {
+fn render_inline_md(o: *kitsite.Out, s: str) {
   i: usize = 0
   for i < s.len {
     if s[i] == '`' {
-      end := bytes.find_byte(s[i + 1..], '`') catch s.len
+      end := strings.find_byte(s[i + 1..], '`') catch s.len
       if end < s.len - i - 1 {
         kitsite.raw(o, "<code>")
         kitsite.text(o, s[i + 1..i + 1 + end])
@@ -86,7 +85,7 @@ fn render_inline_md(o: *kitsite.Out, s: []const u8) {
       }
     }
     if i + 1 < s.len && s[i] == '*' && s[i + 1] == '*' {
-      end := bytes.find(s[i + 2..], "**") catch s.len
+      end := strings.find(s[i + 2..], "**") catch s.len
       if end < s.len - i - 2 {
         kitsite.raw(o, "<strong>")
         kitsite.text(o, s[i + 2..i + 2 + end])
@@ -96,16 +95,16 @@ fn render_inline_md(o: *kitsite.Out, s: []const u8) {
       }
     }
     if s[i] == '[' {
-      close_br := bytes.find_byte(s[i + 1..], ']') catch s.len
+      close_br := strings.find_byte(s[i + 1..], ']') catch s.len
       if close_br < s.len - i - 1 {
         after := i + 2 + close_br
         if after < s.len && s[after] == '(' {
-          close_p := bytes.find_byte(s[after + 1..], ')') catch s.len
+          close_p := strings.find_byte(s[after + 1..], ')') catch s.len
           if close_p < s.len - after - 1 {
             label := s[i + 1..i + 1 + close_br]
             href := s[after + 1..after + 1 + close_p]
             kitsite.raw(o, "<a href=\"")
-            if bytes.starts_with(href, "/") && !bytes.starts_with(href, "//") {
+            if strings.starts_with(href, "/") && !strings.starts_with(href, "//") {
               kitsite.raw(o, "../")
               kitsite.text(o, href[1..])
             } else {
@@ -125,26 +124,26 @@ fn render_inline_md(o: *kitsite.Out, s: []const u8) {
   }
 }
 
-fn render_note_markdown(o: *kitsite.Out, arena: *mem.Arena, src: []const u8) {
-  lines := bytes.splitter(src, "\n")
+fn render_note_markdown(o: *kitsite.Out, arena: *mem.Arena, src: str) {
+  lines := strings.splitter(src, "\n")
   in_code := false
-  code_lang: []const u8 = ""
+  code_lang: str = ""
   code_buf := strings.Builder{ arena: arena }
   in_list := false
   para_buf := strings.Builder{ arena: arena }
 
-  for bytes.next(&lines) {
+  for strings.next(&lines) {
     line := lines.item
-    trimmed := bytes.trim_right(line)
+    trimmed := strings.trim_right(line)
     if in_code {
-      if bytes.starts_with(trimmed, "```") {
+      if strings.starts_with(trimmed, "```") {
         kitsite.raw(o, "<div class=\"code\" data-lang=\"")
         kitsite.text(o, code_lang)
         kitsite.raw(o, "\"><pre><code>")
-        kitsite.highlight(o, code_lang, bytes.trim_right(strings.bytes(&code_buf)))
+        kitsite.highlight(o, code_lang, strings.trim_right(strings.text(&code_buf)))
         kitsite.raw(o, "</code></pre></div>\n")
         in_code = false
-        code_buf = strings.Builder{ arena: arena }
+        code_buf = .{ arena: arena }
       } else {
         strings.push(&code_buf, trimmed)
         strings.push_byte(&code_buf, '\n')
@@ -152,29 +151,29 @@ fn render_note_markdown(o: *kitsite.Out, arena: *mem.Arena, src: []const u8) {
       continue
     }
 
-    if bytes.starts_with(trimmed, "```") {
-      if strings.bytes(&para_buf).len > 0 {
+    if strings.starts_with(trimmed, "```") {
+      if strings.text(&para_buf).len > 0 {
         kitsite.raw(o, "<p>")
-        render_inline_md(o, bytes.trim(strings.bytes(&para_buf)))
+        render_inline_md(o, strings.trim(strings.text(&para_buf)))
         kitsite.raw(o, "</p>\n")
-        para_buf = strings.Builder{ arena: arena }
+        para_buf = .{ arena: arena }
       }
       if in_list {
         kitsite.raw(o, "</ul>\n")
         in_list = false
       }
-      code_lang = bytes.trim(trimmed[3..])
+      code_lang = strings.trim(trimmed[3..])
       if code_lang.len == 0 { code_lang = "text" }
       in_code = true
       continue
     }
 
-    if bytes.trim(trimmed).len == 0 {
-      if strings.bytes(&para_buf).len > 0 {
+    if strings.trim(trimmed).len == 0 {
+      if strings.text(&para_buf).len > 0 {
         kitsite.raw(o, "<p>")
-        render_inline_md(o, bytes.trim(strings.bytes(&para_buf)))
+        render_inline_md(o, strings.trim(strings.text(&para_buf)))
         kitsite.raw(o, "</p>\n")
-        para_buf = strings.Builder{ arena: arena }
+        para_buf = .{ arena: arena }
       }
       if in_list {
         kitsite.raw(o, "</ul>\n")
@@ -183,12 +182,12 @@ fn render_note_markdown(o: *kitsite.Out, arena: *mem.Arena, src: []const u8) {
       continue
     }
 
-    if bytes.starts_with(trimmed, "## ") {
-      if strings.bytes(&para_buf).len > 0 {
+    if strings.starts_with(trimmed, "## ") {
+      if strings.text(&para_buf).len > 0 {
         kitsite.raw(o, "<p>")
-        render_inline_md(o, bytes.trim(strings.bytes(&para_buf)))
+        render_inline_md(o, strings.trim(strings.text(&para_buf)))
         kitsite.raw(o, "</p>\n")
-        para_buf = strings.Builder{ arena: arena }
+        para_buf = .{ arena: arena }
       }
       if in_list {
         kitsite.raw(o, "</ul>\n")
@@ -200,12 +199,12 @@ fn render_note_markdown(o: *kitsite.Out, arena: *mem.Arena, src: []const u8) {
       continue
     }
 
-    if bytes.starts_with(trimmed, "### ") {
-      if strings.bytes(&para_buf).len > 0 {
+    if strings.starts_with(trimmed, "### ") {
+      if strings.text(&para_buf).len > 0 {
         kitsite.raw(o, "<p>")
-        render_inline_md(o, bytes.trim(strings.bytes(&para_buf)))
+        render_inline_md(o, strings.trim(strings.text(&para_buf)))
         kitsite.raw(o, "</p>\n")
-        para_buf = strings.Builder{ arena: arena }
+        para_buf = .{ arena: arena }
       }
       if in_list {
         kitsite.raw(o, "</ul>\n")
@@ -217,12 +216,12 @@ fn render_note_markdown(o: *kitsite.Out, arena: *mem.Arena, src: []const u8) {
       continue
     }
 
-    if bytes.starts_with(trimmed, "- ") {
-      if strings.bytes(&para_buf).len > 0 {
+    if strings.starts_with(trimmed, "- ") {
+      if strings.text(&para_buf).len > 0 {
         kitsite.raw(o, "<p>")
-        render_inline_md(o, bytes.trim(strings.bytes(&para_buf)))
+        render_inline_md(o, strings.trim(strings.text(&para_buf)))
         kitsite.raw(o, "</p>\n")
-        para_buf = strings.Builder{ arena: arena }
+        para_buf = .{ arena: arena }
       }
       if !in_list {
         kitsite.raw(o, "<ul>\n")
@@ -234,12 +233,12 @@ fn render_note_markdown(o: *kitsite.Out, arena: *mem.Arena, src: []const u8) {
       continue
     }
 
-    if bytes.starts_with(trimmed, "> ") {
-      if strings.bytes(&para_buf).len > 0 {
+    if strings.starts_with(trimmed, "> ") {
+      if strings.text(&para_buf).len > 0 {
         kitsite.raw(o, "<p>")
-        render_inline_md(o, bytes.trim(strings.bytes(&para_buf)))
+        render_inline_md(o, strings.trim(strings.text(&para_buf)))
         kitsite.raw(o, "</p>\n")
-        para_buf = strings.Builder{ arena: arena }
+        para_buf = .{ arena: arena }
       }
       if in_list {
         kitsite.raw(o, "</ul>\n")
@@ -251,19 +250,19 @@ fn render_note_markdown(o: *kitsite.Out, arena: *mem.Arena, src: []const u8) {
       continue
     }
 
-    if strings.bytes(&para_buf).len > 0 { strings.push_byte(&para_buf, ' ') }
-    strings.push(&para_buf, bytes.trim(trimmed))
+    if strings.text(&para_buf).len > 0 { strings.push_byte(&para_buf, ' ') }
+    strings.push(&para_buf, strings.trim(trimmed))
   }
 
-  if strings.bytes(&para_buf).len > 0 {
+  if strings.text(&para_buf).len > 0 {
     kitsite.raw(o, "<p>")
-    render_inline_md(o, bytes.trim(strings.bytes(&para_buf)))
+    render_inline_md(o, strings.trim(strings.text(&para_buf)))
     kitsite.raw(o, "</p>\n")
   }
   if in_list { kitsite.raw(o, "</ul>\n") }
 }
 
-fn write_personal_footer(o: *kitsite.Out, prefix: []const u8) {
+fn write_personal_footer(o: *kitsite.Out, prefix: str) {
   kitsite.raw(o, "</main>\n<footer class=\"personal-foot\">\n<div class=\"personal-foot-inner\">\n<span>Matthew Dray &middot; Ohio</span>\n<span>MIT open source &middot; <a href=\"")
   kitsite.text(o, prefix)
   kitsite.raw(o, "feed.xml\">RSS</a> &middot; <a href=\"")
@@ -283,7 +282,7 @@ fn write_notes_and_extras(site: *const kitsite.Site) {
   }
 
   // 1. /notes/index.html
-  idx := kitsite.Out{ arena: scratch, buffer: strings.Builder{ arena: scratch } }
+  idx := kitsite.Out{ arena: scratch, buffer: .{ arena: scratch } }
   hub_head(&idx, "../", "Notes — Matthew Dray", "Short notes, devlogs, and experiments by Matthew Dray (17robots).", "/notes/")
   kitsite.raw(&idx, "<body class=\"home personal\">\n")
   kitsite.top_bar(&idx, site.cfg, "../", "notes", false)
@@ -303,15 +302,15 @@ fn write_notes_and_extras(site: *const kitsite.Site) {
   }
   kitsite.raw(&idx, "</ul>\n</section>\n")
   write_personal_footer(&idx, "../")
-  fs.write_all(path.join(scratch, notes_dir, "index.html"), strings.bytes(&idx.buffer)) catch err {
+  fs.write_text(path.join(scratch, notes_dir, "index.html"), strings.text(&idx.buffer)) catch err {
     console.eprintln("hub-site: notes/index.html: {}", err)
   }
 
   // 2. /notes/<slug>.html
   for n in notes {
     md_path := path.join(scratch, site.root, strings.format(scratch, "notes/{}.md", n.slug))
-    md := fs.read_all(scratch, md_path, 512 * mem.KiB) catch { continue }
-    pg := kitsite.Out{ arena: scratch, buffer: strings.Builder{ arena: scratch } }
+    md := fs.read_text_bounded(scratch, md_path, 512 * mem.KiB) catch { continue }
+    pg := kitsite.Out{ arena: scratch, buffer: .{ arena: scratch } }
     hub_head(&pg, "../", strings.format(scratch, "{} — Matthew Dray", n.title), n.summary, strings.format(scratch, "/notes/{}.html", n.slug))
     kitsite.raw(&pg, "<body class=\"home personal\">\n")
     kitsite.top_bar(&pg, site.cfg, "../", "notes", false)
@@ -326,15 +325,14 @@ fn write_notes_and_extras(site: *const kitsite.Site) {
     kitsite.raw(&pg, "</div>\n</article>\n")
     write_personal_footer(&pg, "../")
     out_file := path.join(scratch, notes_dir, strings.format(scratch, "{}.html", n.slug))
-    fs.write_all(out_file, strings.bytes(&pg.buffer)) catch err {
+    fs.write_text(out_file, strings.text(&pg.buffer)) catch err {
       console.eprintln("hub-site: {}: {}", out_file, err)
     }
   }
 
   // 3. /feed.xml (Atom 1.0)
-  feed := kitsite.Out{ arena: scratch, buffer: strings.Builder{ arena: scratch } }
-  updated: []const u8 = "2026-12-12"
-  if notes.len > 0 { updated = notes[0].date }
+  feed := kitsite.Out{ arena: scratch, buffer: .{ arena: scratch } }
+  updated := if notes.len > 0 { notes[0].date } else { "2026-12-12" }
   kitsite.raw(&feed, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<feed xmlns=\"http://www.w3.org/2005/Atom\">\n  <title>Matthew Dray (17robots) — Notes</title>\n  <id>https://17robots.github.io/feed.xml</id>\n  <link href=\"https://17robots.github.io/feed.xml\" rel=\"self\"/>\n  <link href=\"https://17robots.github.io/notes/\"/>\n  <updated>")
   kitsite.text(&feed, updated)
   kitsite.raw(&feed, "T00:00:00Z</updated>\n  <author><name>Matthew Dray</name></author>\n")
@@ -352,23 +350,23 @@ fn write_notes_and_extras(site: *const kitsite.Site) {
     kitsite.raw(&feed, "</summary>\n  </entry>\n")
   }
   kitsite.raw(&feed, "</feed>\n")
-  fs.write_all(path.join(scratch, site.output, "feed.xml"), strings.bytes(&feed.buffer)) catch err {
+  fs.write_text(path.join(scratch, site.output, "feed.xml"), strings.text(&feed.buffer)) catch err {
     console.eprintln("hub-site: feed.xml: {}", err)
   }
 
   // 4. /404.html
-  nf := kitsite.Out{ arena: scratch, buffer: strings.Builder{ arena: scratch } }
+  nf := kitsite.Out{ arena: scratch, buffer: .{ arena: scratch } }
   hub_head(&nf, "/", "Page Not Found — 17robots", "The page you requested could not be found.", "/404.html")
   kitsite.raw(&nf, "<body class=\"home personal\">\n")
   kitsite.top_bar(&nf, site.cfg, "/", "", false)
   kitsite.raw(&nf, "<main id=\"dcf-content\" class=\"personal-main\">\n<section class=\"bio-section bio-intro\">\n<p class=\"bio-eyebrow\">404 &middot; Not Found</p>\n<h1>Nothing lives here.</h1>\n<p class=\"bio-motto\">That page moved, never existed, or got refactored away.</p>\n<nav class=\"bio-links\" aria-label=\"Recovery links\">\n<a class=\"primary-link\" href=\"/\">Home &#8594;</a>\n<a href=\"/tools/\">Tools &amp; Stack</a>\n<a href=\"/notes/\">Notes</a>\n<a href=\"/docs/ecosystem.html\">Guides</a>\n</nav>\n</section>\n")
   write_personal_footer(&nf, "/")
-  fs.write_all(path.join(scratch, site.output, "404.html"), strings.bytes(&nf.buffer)) catch err {
+  fs.write_text(path.join(scratch, site.output, "404.html"), strings.text(&nf.buffer)) catch err {
     console.eprintln("hub-site: 404.html: {}", err)
   }
 
   // 5. /sitemap.xml
-  sm := kitsite.Out{ arena: scratch, buffer: strings.Builder{ arena: scratch } }
+  sm := kitsite.Out{ arena: scratch, buffer: .{ arena: scratch } }
   kitsite.raw(&sm, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n")
   kitsite.raw(&sm, "  <url><loc>https://17robots.github.io/</loc></url>\n")
   kitsite.raw(&sm, "  <url><loc>https://17robots.github.io/tools/</loc></url>\n")
@@ -386,12 +384,12 @@ fn write_notes_and_extras(site: *const kitsite.Site) {
     kitsite.raw(&sm, "</loc></url>\n")
   }
   kitsite.raw(&sm, "</urlset>\n")
-  fs.write_all(path.join(scratch, site.output, "sitemap.xml"), strings.bytes(&sm.buffer)) catch err {
+  fs.write_text(path.join(scratch, site.output, "sitemap.xml"), strings.text(&sm.buffer)) catch err {
     console.eprintln("hub-site: sitemap.xml: {}", err)
   }
 
   // 6. /robots.txt
-  fs.write_all(path.join(scratch, site.output, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://17robots.github.io/sitemap.xml\n") catch err {
+  fs.write_text(path.join(scratch, site.output, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://17robots.github.io/sitemap.xml\n") catch err {
     console.eprintln("hub-site: robots.txt: {}", err)
   }
 
@@ -401,14 +399,14 @@ fn write_notes_and_extras(site: *const kitsite.Site) {
   // 8. /screenshots/*.png (live web console screenshots)
   shots_dir := path.join(scratch, site.output, "screenshots")
   fs.make_directory(shots_dir) catch {}
-  shot_names: [4][]const u8 = ["dial.png", "door.png", "desk.png", "deck.png"]
+  shot_names: [4]str = ["dial.png", "door.png", "desk.png", "deck.png"]
   for sn in shot_names {
     src_p := path.join(scratch, site.root, strings.format(scratch, "site/assets/screenshots/{}", sn))
     copy_asset(scratch, src_p, path.join(scratch, shots_dir, sn), 4 * mem.MiB)
   }
 }
 
-fn copy_asset(arena: *mem.Arena, src: []const u8, dst: []const u8, max_bytes: usize) {
+fn copy_asset(arena: *mem.Arena, src: str, dst: str, max_bytes: usize) {
   data := fs.read_all(arena, src, max_bytes) catch err {
     console.eprintln("hub-site: read {}: {}", src, err)
     return
