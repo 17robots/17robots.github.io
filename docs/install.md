@@ -89,7 +89,7 @@ mise use -g 'github:17robots/dyn[prerelease=true]'
 mise use -g github:17robots/trackr
 
 # DNA native modal editor (Linux x86-64 preview)
-mise use -g 'github:17robots/dna[prerelease=true,strip_components=1,bin_path=.]@0.1.0-preview.34'
+mise use -g 'github:17robots/dna[prerelease=true,strip_components=1,bin_path=.]@0.1.0-preview.42'
 ```
 
 ## Enable DCF LSP Autocomplete

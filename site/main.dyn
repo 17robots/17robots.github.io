@@ -3,7 +3,6 @@
 // (tools/index.html), companion guides (docs/*.html), and search.json.
 // Usage: hub-site ROOT OUTPUT
 
-use "heap/mem"
 use "heap/path"
 use "heap/strings"
 use "std/console"
@@ -13,7 +12,7 @@ use kitsite "../deps/kit/site"
 const HomeTagline: str = "Matthew Dray (17robots) in Ohio — yell at the computer, not the rubber duck. Making native software, languages, homelab tools, and local-first apps."
 const ToolsTagline: str = "Native systems tools, typed infrastructure primitives, and local-first apps written in Dyn and configured with DCF — zero external runtimes, signed single binaries."
 
-const HeroDynSample: str = "// Zero-runtime native tooling in Dyn\nuse \"heap/mem\"\nuse \"std/console\"\nuse \"std/fs\"\n\nfn main() i32 {\n  arena := mem.arena_alloc(0)\n  defer mem.arena_release(arena)\n\n  manifest := fs.read_all(arena, \"stack.dcf\", 64 * mem.KiB) catch {\n    console.eprintln(\"failed to read stack.dcf\")\n    return 1\n  }\n  console.println(\"loaded {} bytes\", manifest.len)\n  return 0\n}\n"
+const HeroDynSample: str = "// Zero-runtime native tooling in Dyn\nuse \"std/console\"\nuse \"std/fs\"\n\nfn main() i32 {\n  region {\n    manifest := fs.read_all(\"stack.dcf\", 64 << 10) catch {\n      console.eprintln(\"failed to read stack.dcf\")\n      return 1\n    }\n    console.println(\"loaded {} bytes\", manifest.len)\n  }\n  return 0\n}\n"
 
 const HeroDcfSample: str = "//@schema $desk/cluster\nname = prod-edge\ninfra = \"../dam/prod.dcf\"\n\nresources = [\n  { kind = postgres, name = main, spec { version = \"16\", storage = 80GiB } }\n]\n\nworkloads = [\n  {\n    extend \"./base/api.dcf\"\n    draw = \"../draw/api.dcf\"\n    bind = [\"postgres.main\"]\n    health { kind = http, path = /healthz, interval = 5s, timeout = 1s }\n    ingress { host = \"api.example.com\", path = \"/\", port = 8080 }\n  }\n]\n"
 
@@ -49,7 +48,7 @@ const SideLinks: [9]kitsite.NavLink = [
   .{ href: "https://17robots.github.io/deck/", label: "Deck Pipelines", section: "" },
 ]
 
-fn render_project_card(o: *kitsite.Out, p: *const Project) {
+fn render_project_card(o: *kitsite.Out, p: *const Project) in region {
   primary_href := if p.docs_url.len == 0 { p.repo_url } else { p.docs_url }
   primary_label := if p.docs_url.len == 0 { "GitHub" } else if p.repo_url.len == 0 { "Overview" } else { "Docs" }
 
@@ -84,7 +83,7 @@ fn render_project_card(o: *kitsite.Out, p: *const Project) {
   kitsite.raw(o, "\n</div>\n</div>\n</article>\n")
 }
 
-fn start_card(o: *kitsite.Out, id: str, problem: str, name: str, pitch: str, cmd: str, href: str, cta: str) {
+fn start_card(o: *kitsite.Out, id: str, problem: str, name: str, pitch: str, cmd: str, href: str, cta: str) in region {
   kitsite.raw(o, "<div class=\"start-card\">\n<p class=\"start-problem\">")
   kitsite.text(o, problem)
   kitsite.raw(o, "</p>\n<h3>")
@@ -104,7 +103,7 @@ fn start_card(o: *kitsite.Out, id: str, problem: str, name: str, pitch: str, cmd
   kitsite.raw(o, " &#8594;</a>\n</div>\n")
 }
 
-fn arch_node(o: *kitsite.Out, href: str, role: str, name: str, detail: str) {
+fn arch_node(o: *kitsite.Out, href: str, role: str, name: str, detail: str) in region {
   kitsite.raw(o, "<a class=\"arch-node\" href=\"")
   kitsite.text(o, href)
   kitsite.raw(o, "\"><span class=\"arch-role\">")
@@ -116,7 +115,7 @@ fn arch_node(o: *kitsite.Out, href: str, role: str, name: str, detail: str) {
   kitsite.raw(o, "</span></a>\n")
 }
 
-fn quickstart_card(o: *kitsite.Out, id: str, name: str, badge: str, filename: str, config: str, cmd: str, note: str, href: str) {
+fn quickstart_card(o: *kitsite.Out, id: str, name: str, badge: str, filename: str, config: str, cmd: str, note: str, href: str) in region {
   kitsite.raw(o, "<article class=\"qs-card\">\n<div class=\"qs-head\">\n<div class=\"qs-title\"><a href=\"")
   kitsite.text(o, href)
   kitsite.raw(o, "\">")
@@ -138,7 +137,7 @@ fn quickstart_card(o: *kitsite.Out, id: str, name: str, badge: str, filename: st
   kitsite.raw(o, "</p>\n</article>\n")
 }
 
-fn render_tools_footer(o: *kitsite.Out, prefix: str) {
+fn render_tools_footer(o: *kitsite.Out, prefix: str) in region {
   kitsite.raw(o, "</main>\n<div class=\"band-foot\"><div class=\"band-inner\">\n<div class=\"foot-grid\">\n")
   kitsite.raw(o, "<div class=\"foot-brand\"><div class=\"brand\">")
   kitsite.raw(o, HubLogo)
@@ -162,7 +161,7 @@ fn render_tools_footer(o: *kitsite.Out, prefix: str) {
 }
 
 // Renders /tools/index.html — the complete interactive tools & stack hub.
-fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) {
+fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) in region {
   prefix := "../"
   hub_head(o, prefix, "Tools — 17robots", ToolsTagline, "/tools/")
   kitsite.raw(o, "<body class=\"home\">\n")
@@ -249,7 +248,7 @@ fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) {
 
   // Matte charcoal principles band
   kitsite.raw(o, "<section class=\"band band-why\">\n<div class=\"band-inner\">\n<h2 class=\"band-title\">Built From First Principles</h2>\n<div class=\"why-grid\">\n")
-  kitsite.raw(o, "<div class=\"why-card\"><span class=\"why-num\">01</span><h3>Single Native Binaries</h3><p>Every tool compiles in <code>dyn</code> into a compact static executable with explicit arena lifetimes, checked indexing, and zero JVM, Node, or Python runtime bloat.</p></div>\n")
+  kitsite.raw(o, "<div class=\"why-card\"><span class=\"why-num\">01</span><h3>Single Native Binaries</h3><p>Every tool compiles in <code>dyn</code> into a compact static executable with explicit region lifetimes, checked indexing, and zero JVM, Node, or Python runtime bloat.</p></div>\n")
   kitsite.raw(o, "<div class=\"why-card\"><span class=\"why-num\">02</span><h3>One Typed Config Language</h3><p>Replace untyped YAML, HCL, and Dockerfile glue with schema-checked <code>.dcf</code> files, native units (<code>512MiB</code>, <code>30s</code>), <code>extend</code> inheritance, and live <code>dcf lsp</code> autocomplete.</p></div>\n")
   kitsite.raw(o, "<div class=\"why-card\"><span class=\"why-num\">03</span><h3>Signed &amp; Self-Updating</h3><p>Infrastructure releases ship with <code>SHA256SUMS.txt</code>, Ed25519 minisign signatures, CycloneDX SBOMs, Sigstore provenance, and signature-checked <code>self-update</code>.</p></div>\n")
   kitsite.raw(o, "</div>\n</div>\n</section>\n")
@@ -299,23 +298,23 @@ fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) {
 }
 
 fn write_tools_page(site: *const kitsite.Site) {
-  scratch := mem.arena_alloc(0)
-  defer mem.arena_release(scratch)
-  tools_dir := path.join(scratch, site.output, "tools")
-  fs.make_directory(tools_dir) catch err {
-    console.eprintln("hub-site: {}: {}", tools_dir, err)
-    return
-  }
-  tools_out := kitsite.Out{ arena: scratch, buffer: .{ arena: scratch } }
-  render_tools_page(&tools_out, site)
-  dest := path.join(scratch, tools_dir, "index.html")
-  fs.write_text(dest, strings.text(&tools_out.buffer)) catch err {
-    console.eprintln("hub-site: {}: {}", dest, err)
+  region {
+    tools_dir := path.join(site.output, "tools")
+    fs.make_directory(tools_dir) catch err {
+      console.eprintln("hub-site: {}: {}", tools_dir, err)
+      return
+    }
+    tools_out: kitsite.Out
+    render_tools_page(&tools_out, site)
+    dest := path.join(tools_dir, "index.html")
+    fs.write_text(dest, strings.text(&tools_out.buffer)) catch err {
+      console.eprintln("hub-site: {}: {}", dest, err)
+    }
   }
 }
 
 // Renders /index.html — Matthew Dray's personal front page.
-fn render_home(o: *kitsite.Out, site: *const kitsite.Site) {
+fn render_home(o: *kitsite.Out, site: *const kitsite.Site) in region {
   // Emit /tools/index.html, /notes/, /feed.xml, /404.html, /sitemap.xml, and /robots.txt.
   write_tools_page(site)
   write_notes_and_extras(site)

@@ -8,7 +8,7 @@ Every project shares the same priorities: small native binaries, explicit memory
 
 | Project | Role | Replaces | Links |
 | :--- | :--- | :--- | :--- |
-| **Dyn** | Native systems programming language, compiler, and SDK with arenas, race/memory checks, and zero-runtime output | C / Zig / Go for small static tools | [Docs](https://17robots.github.io/dyn/) · [GitHub](https://github.com/17robots/dyn) |
+| **Dyn** | Native systems programming language, compiler, and SDK with lexical regions, race/memory checks, and zero-runtime output | C / Zig / Go for small static tools | [Docs](https://17robots.github.io/dyn/) · [GitHub](https://github.com/17robots/dyn) |
 | **DCF** | Strict, typed configuration language with schemas, units (`512MiB`, `30s`), `use`/`extend` composition, and a built-in LSP | YAML / HCL / TOML | [Docs](https://17robots.github.io/dcf/) · [GitHub](https://github.com/17robots/dcf) |
 | **Dyn Editors** | Official editor extensions and Tree-sitter grammars (`tree-sitter-dyn`, `tree-sitter-dcf`) for VS Code, Zed, Helix, Neovim & Sublime Text | Manual syntax setup | [GitHub](https://github.com/17robots/dyn-editors) |
 

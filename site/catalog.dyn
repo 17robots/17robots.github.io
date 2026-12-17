@@ -23,7 +23,7 @@ const Projects: [11]Project = [
     category: "lang",
     badge: "Systems Language",
     accent: "#059669",
-    description: "Explicit native systems programming language and compiler SDK with arena allocators, checked slices, lexical defer, memory/race checkers, and zero-runtime binaries for Linux, macOS, Windows, and WebAssembly.",
+    description: "Explicit native systems programming language and compiler SDK with native regions, checked slices, lexical defer, memory/race checkers, and zero-runtime binaries for Linux, macOS, Windows, and WebAssembly.",
     meta: "dyn check · dyn test · dyn build",
     docs_url: "https://17robots.github.io/dyn/",
     repo_url: "https://github.com/17robots/dyn",

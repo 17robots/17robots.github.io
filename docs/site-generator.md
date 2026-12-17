@@ -9,7 +9,7 @@ The hub repository declares a single vendored dependency in `dyn.dcf`:
 ```dcf
 // 17robots.github.io dependencies managed by `dyn get`.
 dependencies {
-  kit { git = "https://github.com/17robots/kit", rev = v0.4.0, dir = dyn/kit }
+  kit { git = "https://github.com/17robots/kit", rev = v0.11.0, dir = dyn/kit }
 }
 ```
 

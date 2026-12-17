@@ -7,14 +7,17 @@ Beyond infrastructure tooling, 17robots builds the language foundation and nativ
 [Dyn](https://17robots.github.io/dyn/) is the compiled systems programming language behind every 17robots tool. It favors explicitness, fast compilation, and predictable memory lifetimes without hidden runtimes or garbage collection pauses.
 
 ```dyn
-use "heap/mem"
 use "std/console"
+use "std/fs"
 
 fn main() i32 {
-  arena := mem.arena_alloc(0)
-  defer mem.arena_release(arena)
-
-  console.println("hello from dyn")
+  region {
+    manifest := fs.read_text("stack.dcf") catch {
+      console.eprintln("failed to read stack.dcf")
+      return 1
+    }
+    console.println("loaded {} bytes", manifest.len)
+  }
   return 0
 }
 ```
@@ -22,7 +25,7 @@ fn main() i32 {
 Key capabilities:
 
 - **Native targets:** Linux, macOS, Windows, and WebAssembly.
-- **Explicit lifetimes & safety checks:** Arena allocators, lexical `defer`/`errdefer`, checked indexing, and built-in `--check-memory`, `--check-overflow`, and `--race` test modes.
+- **Explicit lifetimes & safety checks:** Native lexical regions, `defer`/`errdefer`, checked indexing, and built-in `--check-memory`, `--check-overflow`, and `--race` test modes.
 - **Zero-dependency binaries:** Ordinary Dyn standard library (`core/`, `heap/`, `std/`) compiles cleanly into compact single executables.
 - **Vendored dependencies:** Explicit `dyn.dcf` + `dyn get` locking with no external package registry required.
 
@@ -61,7 +64,7 @@ trackr serve personal.trackr --port 7331
 - **Developer Workflow Built In:** LSP diagnostics, symbols and references, Tree-sitter highlighting, inline Git and Jujutsu (`jj`) hunk diffs/blame, editable directory explorer, and DCF-validated configuration (`~/.config/dna/config.dcf`).
 
 ```sh
-mise use -g 'github:17robots/dna[prerelease=true,strip_components=1,bin_path=.]@0.1.0-preview.34'
+mise use -g 'github:17robots/dna[prerelease=true,strip_components=1,bin_path=.]@0.1.0-preview.42'
 dna path/to/project
 ```
 
