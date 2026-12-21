@@ -298,13 +298,13 @@ fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) in region {
 }
 
 fn write_tools_page(site: *const kitsite.Site) {
-  region {
+  region tools_page(label: "hub.tools_page", limit: 2 * 1024 * 1024) {
     tools_dir := path.join(site.output, "tools")
     fs.make_directory(tools_dir) catch err {
       console.eprintln("hub-site: {}: {}", tools_dir, err)
       return
     }
-    tools_out: kitsite.Out
+    tools_out := kitsite.Out{ buffer: strings.make_builder(64 * 1024) }
     render_tools_page(&tools_out, site)
     dest := path.join(tools_dir, "index.html")
     fs.write_text(dest, strings.text(&tools_out.buffer)) catch err {

@@ -94,20 +94,26 @@ fn pg_url_error(why: str) ParsedUrl {
   return .{ ok: false, why: why }
 }
 
-fn parse_pg_query_param(query: str, key: str, out: *str, found: *bool) bool in region {
+fn parse_pg_query_param(query: str, key: str, out: *str, found: *bool) bool in region dest {
   out.* = ""
   found.* = false
   parts := strings.splitter(query, "&")
   for strings.next(&parts) {
     c := strings.cut(parts.item, "=")
-    k: str = ""
-    if !pg_url_decode(c.before, &k) { return false }
+    matched := false
+    region key_scratch(label: "kit.pg.query_key", limit: 64 * 1024) {
+      k: str = ""
+      if !pg_url_decode(c.before, &k) { return false }
+      matched = k == key
+    }
     if c.found {
-      if k == key {
-        v: str = ""
-        if !pg_url_decode(c.after, &v) { return false }
-        out.* = v
-        found.* = true
+      if matched {
+        in dest {
+          v: str = ""
+          if !pg_url_decode(c.after, &v) { return false }
+          out.* = v
+          found.* = true
+        }
       } else {
         ignored: usize = 0
         if !pg_url_scan(c.after, &ignored) { return false }
@@ -222,6 +228,24 @@ pub fn effective_sslmode(url_mode: str, env_mode: str, out: *str) str {
   return ""
 }
 
+/// True when `sslmode` permits silent plaintext fallback after a declined TLS negotiation:
+/// only `prefer` on loopback hosts (local dev). Non-loopback hosts must never downgrade silently.
+pub fn allows_plaintext_fallback(sslmode: str, host: str) bool {
+  return sslmode == "prefer" && loopback_host(host)
+}
+
+/// Host-aware effective sslmode: upgrades omitted/`prefer` to `require` on non-loopback hosts
+/// so remote PostgreSQL connections never silently downgrade to plaintext (loopback keeps `prefer`
+/// for local development; explicit `sslmode=disable` is respected).
+pub fn effective_sslmode_for_host(url_mode: str, env_mode: str, host: str, out: *str) str {
+  err := effective_sslmode(url_mode, env_mode, out)
+  if err.len > 0 { return err }
+  if out.* == "prefer" && !loopback_host(host) {
+    out.* = "require"
+  }
+  return ""
+}
+
 /// The CA file for certificate verification, as libpq finds it: PGSSLROOTCERT when set,
 /// else the default file (~/.postgresql/root.crt) when it exists, else "".
 pub fn root_cert(env_root: str, default_path: str, default_exists: bool) str {
@@ -265,10 +289,13 @@ pub fn loopback_host(host: str) bool {
   return strings.starts_with(host, "127.")
 }
 
-/// Dials a TCP connection to the parsed PostgreSQL endpoint (IPv4 literal or DNS lookup).
+/// Dials a TCP connection to the parsed PostgreSQL endpoint (IPv4/IPv6 loopback or system DNS lookup).
 pub fn dial_tcp(parsed: *const ParsedUrl) net.Connection!io.IoErr {
-  buf: [512]u8
-  region scratch(buf[..]) {
+  if parsed.host == "::1" {
+    sa6 := socket.ipv6([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], parsed.port, 0)
+    return try net.connect_tcp_ipv6(&sa6)
+  }
+  region scratch(label: "kit.pg.dial_tcp", limit: 256 * 1024) {
     addr := strings.format("{}:{}", parsed.host, parsed.port)
     sa := socket.parse_ipv4(addr) catch {
       ips := try dns.lookup_ipv4(parsed.host, 5 * time.Second)

@@ -9,8 +9,6 @@ use kitsite "../deps/kit/site"
 
 const SiteOrigin: str = "https://17robots.github.io"
 const MaxNoteBytes: usize = 512 << 10
-const MaxScriptBytes: usize = 128 << 10
-const MaxScreenshotBytes: usize = 4 << 20
 
 struct Note {
   slug: str,
@@ -47,12 +45,26 @@ fn hub_head(o: *kitsite.Out, prefix: str, title: str, description: str, canonica
   kitsite.raw(o, "site.js\" defer></script>\n</head>\n")
 }
 
-fn read_notes(root: str) []Note in region {
+fn read_notes(root: str) []Note in region out {
   notes: [..]Note
-  manifest_path := path.join(root, "notes/index.txt")
-  raw := fs.read_text_bounded(manifest_path, MaxNoteBytes) catch {
-    return notes[..]
+  raw: str = ""
+  path_buf: [2048]u8
+  region scratch(path_buf[..], label: "hub.notes.manifest_path") {
+    manifest_path := path.join(root, "notes/index.txt")
+    in out {
+      raw = fs.read_text_bounded(manifest_path, MaxNoteBytes) catch {
+        return notes[..]
+      }
+    }
   }
+  count: usize = 0
+  count_lines := strings.splitter(raw, "\n")
+  for strings.next(&count_lines) {
+    line := strings.trim(count_lines.item)
+    if line.len == 0 || strings.starts_with(line, "//") { continue }
+    count += 1
+  }
+  #reserve(&notes, count)
   lines := strings.splitter(raw, "\n")
   for strings.next(&lines) {
     line := strings.trim(lines.item)
@@ -129,9 +141,9 @@ fn render_note_markdown(o: *kitsite.Out, src: str) in region {
   lines := strings.splitter(src, "\n")
   in_code := false
   code_lang: str = ""
-  code_buf: strings.Builder
+  code_buf := strings.make_builder(512)
   in_list := false
-  para_buf: strings.Builder
+  para_buf := strings.make_builder(512)
 
   for strings.next(&lines) {
     line := lines.item
@@ -272,7 +284,7 @@ fn write_personal_footer(o: *kitsite.Out, prefix: str) in region {
 }
 
 fn write_notes_and_extras(site: *const kitsite.Site) {
-  region {
+  region notes_phase(label: "hub.notes", limit: 2 * 1024 * 1024) {
     notes := read_notes(site.root)
     notes_dir := path.join(site.output, "notes")
     fs.make_directory(notes_dir) catch err {
@@ -281,8 +293,8 @@ fn write_notes_and_extras(site: *const kitsite.Site) {
     }
 
     // 1. /notes/index.html
-    region {
-      idx: kitsite.Out
+    region notes_index(label: "hub.notes.index", limit: 1024 * 1024) {
+      idx := kitsite.Out{ buffer: strings.make_builder(notes.len * 320 + 4096) }
       hub_head(&idx, "../", "Notes — Matthew Dray", "Short notes, devlogs, and experiments by Matthew Dray (17robots).", "/notes/")
       kitsite.raw(&idx, "<body class=\"home personal\">\n")
       kitsite.top_bar(&idx, site.cfg, "../", "notes", false)
@@ -309,10 +321,10 @@ fn write_notes_and_extras(site: *const kitsite.Site) {
 
     // 2. /notes/<slug>.html
     for n in notes {
-      region {
+      region scratch(label: "hub.notes.page", limit: 2 * 1024 * 1024) {
         md_path := path.join(site.root, strings.format("notes/{}.md", n.slug))
         md := fs.read_text_bounded(md_path, MaxNoteBytes) catch { continue }
-        pg: kitsite.Out
+        pg := kitsite.Out{ buffer: strings.make_builder(md.len * 2 + 4096) }
         hub_head(&pg, "../", strings.format("{} — Matthew Dray", n.title), n.summary, strings.format("/notes/{}.html", n.slug))
         kitsite.raw(&pg, "<body class=\"home personal\">\n")
         kitsite.top_bar(&pg, site.cfg, "../", "notes", false)
@@ -334,8 +346,8 @@ fn write_notes_and_extras(site: *const kitsite.Site) {
     }
 
     // 3. /feed.xml (Atom 1.0)
-    region {
-      feed: kitsite.Out
+    region feed_xml(label: "hub.feed_xml", limit: 1024 * 1024) {
+      feed := kitsite.Out{ buffer: strings.make_builder(notes.len * 320 + 1024) }
       updated := if notes.len > 0 { notes[0].date } else { "2026-12-12" }
       kitsite.raw(&feed, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<feed xmlns=\"http://www.w3.org/2005/Atom\">\n  <title>Matthew Dray (17robots) — Notes</title>\n  <id>https://17robots.github.io/feed.xml</id>\n  <link href=\"https://17robots.github.io/feed.xml\" rel=\"self\"/>\n  <link href=\"https://17robots.github.io/notes/\"/>\n  <updated>")
       kitsite.text(&feed, updated)
@@ -360,8 +372,8 @@ fn write_notes_and_extras(site: *const kitsite.Site) {
     }
 
     // 4. /404.html
-    region {
-      nf: kitsite.Out
+    region not_found(label: "hub.404", limit: 512 * 1024) {
+      nf := kitsite.Out{ buffer: strings.make_builder(4096) }
       hub_head(&nf, "/", "Page Not Found — 17robots", "The page you requested could not be found.", "/404.html")
       kitsite.raw(&nf, "<body class=\"home personal\">\n")
       kitsite.top_bar(&nf, site.cfg, "/", "", false)
@@ -373,8 +385,8 @@ fn write_notes_and_extras(site: *const kitsite.Site) {
     }
 
     // 5. /sitemap.xml
-    region {
-      sm: kitsite.Out
+    region sitemap_xml(label: "hub.sitemap_xml", limit: 1024 * 1024) {
+      sm := kitsite.Out{ buffer: strings.make_builder((notes.len + site.pages.len) * 96 + 512) }
       kitsite.raw(&sm, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n")
       kitsite.raw(&sm, "  <url><loc>https://17robots.github.io/</loc></url>\n")
       kitsite.raw(&sm, "  <url><loc>https://17robots.github.io/tools/</loc></url>\n")
@@ -398,32 +410,34 @@ fn write_notes_and_extras(site: *const kitsite.Site) {
     }
 
     // 6. /robots.txt
-    fs.write_text(path.join(site.output, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://17robots.github.io/sitemap.xml\n") catch err {
-      console.eprintln("hub-site: robots.txt: {}", err)
+    region robots_txt(label: "hub.robots_txt", limit: 64 * 1024) {
+      fs.write_text(path.join(site.output, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://17robots.github.io/sitemap.xml\n") catch err {
+        console.eprintln("hub-site: robots.txt: {}", err)
+      }
     }
 
     // 7. /install.sh (one-shot verified suite installer)
-    copy_asset(path.join(site.root, "site/assets/install.sh"), path.join(site.output, "install.sh"), MaxScriptBytes)
+    region install_sh(label: "hub.install_sh", limit: 64 * 1024) {
+      copy_asset(path.join(site.root, "site/assets/install.sh"), path.join(site.output, "install.sh"))
+    }
 
     // 8. /screenshots/*.png (live web console screenshots)
     shots_dir := path.join(site.output, "screenshots")
     fs.make_directory(shots_dir) catch {}
     shot_names: [4]str = ["dial.png", "door.png", "desk.png", "deck.png"]
     for sn in shot_names {
-      region {
+      region scratch(label: "hub.screenshot", limit: 64 * 1024) {
         src_p := path.join(site.root, strings.format("site/assets/screenshots/{}", sn))
-        copy_asset(src_p, path.join(shots_dir, sn), MaxScreenshotBytes)
+        copy_asset(src_p, path.join(shots_dir, sn))
       }
     }
   }
 }
 
-fn copy_asset(src: str, dst: str, max_bytes: usize) in region {
-  data := fs.read_all(src, max_bytes) catch err {
-    console.eprintln("hub-site: read {}: {}", src, err)
+fn copy_asset(src: str, dst: str) {
+  copy_buf: [8192]u8
+  _ = fs.copy_file(src, dst, copy_buf[..]) catch err {
+    console.eprintln("hub-site: copy {} -> {}: {}", src, dst, err)
     return
-  }
-  fs.write_all(dst, data) catch err {
-    console.eprintln("hub-site: write {}: {}", dst, err)
   }
 }

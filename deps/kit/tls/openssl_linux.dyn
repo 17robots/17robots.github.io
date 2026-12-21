@@ -69,6 +69,7 @@ struct OpenSslApi {
   tls_client_method: fn() rawptr,
   tls_server_method: fn() rawptr,
   ssl_ctx_new: fn(method: rawptr) rawptr,
+  ssl_ctx_up_ref: fn(ctx: rawptr) i32,
   ssl_ctx_free: fn(ctx: rawptr),
   ssl_ctx_ctrl: fn(ctx: rawptr, cmd: i32, larg: i64, parg: rawptr) i64,
   ssl_ctx_callback_ctrl: fn(ctx: rawptr, cmd: i32, cb: rawptr) i64,
@@ -184,6 +185,7 @@ fn try_load_pair(
   t.tls_client_method = #cast(fn() rawptr, sym(ssl_h, "TLS_client_method\x00", &complete))
   t.tls_server_method = #cast(fn() rawptr, sym(ssl_h, "TLS_server_method\x00", &complete))
   t.ssl_ctx_new = #cast(fn(rawptr) rawptr, sym(ssl_h, "SSL_CTX_new\x00", &complete))
+  t.ssl_ctx_up_ref = #cast(fn(rawptr) i32, sym(ssl_h, "SSL_CTX_up_ref\x00", &complete))
   t.ssl_ctx_free = #cast(fn(rawptr), sym(ssl_h, "SSL_CTX_free\x00", &complete))
   t.ssl_ctx_ctrl = #cast(fn(rawptr, i32, i64, rawptr) i64, sym(ssl_h, "SSL_CTX_ctrl\x00", &complete))
   t.ssl_ctx_callback_ctrl = #cast(fn(rawptr, i32, rawptr) i64, sym(ssl_h, "SSL_CTX_callback_ctrl\x00", &complete))
@@ -357,6 +359,13 @@ pub fn ssl_ctx_new(method: rawptr) rawptr {
   a := api()
   if a == nil { return nil }
   return a.ssl_ctx_new(method)
+}
+
+pub fn ssl_ctx_up_ref(ctx: rawptr) i32 {
+  if ctx == nil { return 0 }
+  a := api()
+  if a == nil { return 0 }
+  return a.ssl_ctx_up_ref(ctx)
 }
 
 pub fn ssl_ctx_free(ctx: rawptr) {
@@ -686,6 +695,10 @@ pub fn client_config_alloc() Context!io.IoErr {
   if method == nil { fail provider_failed(a) }
   context := a.ssl_ctx_new(method)
   if context == nil { fail provider_failed(a) }
+  if a.ssl_ctx_ctrl(context, SslCtrlSetMinProtoVersion, Tls12Version, nil) != 1 {
+    a.ssl_ctx_free(context)
+    fail provider_failed(a)
+  }
   if a.ssl_ctx_set_default_verify_paths(context) != 1 {
     a.ssl_ctx_free(context)
     fail provider_failed(a)
@@ -700,7 +713,8 @@ fn server_context_from_paths(a: *const OpenSslApi, certificate: *const u8, key: 
   if method == nil { fail provider_failed(a) }
   context := a.ssl_ctx_new(method)
   if context == nil { fail provider_failed(a) }
-  if a.ssl_ctx_use_certificate_chain_file(context, certificate) != 1 ||
+  if a.ssl_ctx_ctrl(context, SslCtrlSetMinProtoVersion, Tls12Version, nil) != 1 ||
+    a.ssl_ctx_use_certificate_chain_file(context, certificate) != 1 ||
     a.ssl_ctx_use_private_key_file(context, key, SslFiletypePem) != 1 ||
     a.ssl_ctx_check_private_key(context) != 1 {
     a.ssl_ctx_free(context)
@@ -1013,9 +1027,15 @@ const AlpnH3: []const u8 = "\x02h3"
 
 /// Builds an `evented.Transport` backed by lazily-loaded OpenSSL.
 pub fn evented_transport(context: Context) evented.Transport {
+  return evented_transport_with_open(context, transport_open)
+}
+
+/// Builds an `evented.Transport` backed by lazily-loaded OpenSSL using a custom
+/// `open` callback (e.g., to safely acquire a hot-reloaded `SSL_CTX*` under a lock).
+pub fn evented_transport_with_open(data: rawptr, open: fn(rawptr, isize) rawptr) evented.Transport {
   return evented.Transport{
-    data: context,
-    open: transport_open,
+    data: data,
+    open: open,
     handshake: transport_handshake,
     read: transport_read,
     write: transport_write,
