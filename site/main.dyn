@@ -3,8 +3,8 @@
 // (tools/index.html), companion guides (docs/*.html), and search.json.
 // Usage: hub-site ROOT OUTPUT
 
-use "heap/path"
-use "heap/strings"
+use "core/path"
+use "core/strings"
 use "std/console"
 use "std/fs"
 use kitsite "../deps/kit/site"
@@ -49,8 +49,14 @@ const SideLinks: [9]kitsite.NavLink = [
 ]
 
 fn render_project_card(o: *kitsite.Out, p: *const Project) in region {
-  primary_href := if p.docs_url.len == 0 { p.repo_url } else { p.docs_url }
-  primary_label := if p.docs_url.len == 0 { "GitHub" } else if p.repo_url.len == 0 { "Overview" } else { "Docs" }
+  primary_href := p.docs_url
+  if p.docs_url.len == 0 { primary_href = p.repo_url }
+  primary_label := "Docs"
+  if p.docs_url.len == 0 {
+    primary_label = "GitHub"
+  } else if p.repo_url.len == 0 {
+    primary_label = "Overview"
+  }
 
   kitsite.raw(o, "<article class=\"tool-card\" data-cat=\"")
   kitsite.text(o, p.category)
