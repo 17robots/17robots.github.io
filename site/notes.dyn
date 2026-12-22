@@ -1,8 +1,8 @@
 // Notes archive (/notes/), individual note pages (/notes/<slug>.html),
 // Atom feed (/feed.xml), 404 page (/404.html), sitemap (/sitemap.xml), and robots.txt.
 
-use "heap/path"
-use "heap/strings"
+use "core/path"
+use "core/strings"
 use "std/console"
 use "std/fs"
 use kitsite "../deps/kit/site"
@@ -348,7 +348,8 @@ fn write_notes_and_extras(site: *const kitsite.Site) {
     // 3. /feed.xml (Atom 1.0)
     region feed_xml(label: "hub.feed_xml", limit: 1024 * 1024) {
       feed := kitsite.Out{ buffer: strings.make_builder(notes.len * 320 + 1024) }
-      updated := if notes.len > 0 { notes[0].date } else { "2026-12-12" }
+      updated := "2026-12-12"
+      if notes.len > 0 { updated = notes[0].date }
       kitsite.raw(&feed, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<feed xmlns=\"http://www.w3.org/2005/Atom\">\n  <title>Matthew Dray (17robots) — Notes</title>\n  <id>https://17robots.github.io/feed.xml</id>\n  <link href=\"https://17robots.github.io/feed.xml\" rel=\"self\"/>\n  <link href=\"https://17robots.github.io/notes/\"/>\n  <updated>")
       kitsite.text(&feed, updated)
       kitsite.raw(&feed, "T00:00:00Z</updated>\n  <author><name>Matthew Dray</name></author>\n")
