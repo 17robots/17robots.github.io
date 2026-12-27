@@ -17,6 +17,69 @@ struct Note {
   summary: str,
 }
 
+const HubMenuIcon: str = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 7h16M4 12h16M4 17h16\"/></svg>"
+const HubSearchIcon: str = "<svg class=\"sicon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-3.5-3.5\"/></svg>"
+const HubThemeIcon: str = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 3v18\"/><path d=\"M12 7.5l4.5 4.5-4.5 4.5\"/></svg>"
+
+fn hub_nav_link(o: *kitsite.Out, prefix: str, target: str, label: str, active: bool) in region {
+  kitsite.raw(o, "<a href=\"")
+  kitsite.text(o, prefix)
+  kitsite.text(o, target)
+  kitsite.raw(o, "\"")
+  if active { kitsite.raw(o, " class=\"active\" aria-current=\"true\"") }
+  kitsite.raw(o, ">")
+  kitsite.text(o, label)
+  kitsite.raw(o, "</a>")
+}
+
+// Top bar for non-sidebar hub pages with a zero-JS <details class="mobile-nav"> drawer
+// so navigation links (Tools, Notes, Guides, Verify, GitHub) remain reachable on phones.
+fn hub_top_bar(o: *kitsite.Out, cfg: *const kitsite.Config, prefix: str, active_section: str) in region {
+  kitsite.raw(o, "<a class=\"skip\" href=\"#dcf-content\">Skip to content</a>\n<header class=\"top\">\n<div class=\"top-inner\">\n")
+  if cfg.top_tabs.len > 0 || cfg.repository.len > 0 {
+    kitsite.raw(o, "<details class=\"mobile-nav\">\n<summary class=\"icon mobile-nav-toggle\" title=\"Open navigation menu\" aria-label=\"Open navigation menu\">")
+    kitsite.raw(o, HubMenuIcon)
+    kitsite.raw(o, "</summary>\n<nav class=\"mobile-nav-panel\" aria-label=\"Mobile navigation\">")
+    for tab in cfg.top_tabs {
+      active := tab.section.len > 0 && active_section == tab.section
+      hub_nav_link(o, prefix, tab.href, tab.label, active)
+    }
+    if cfg.repository.len > 0 {
+      kitsite.raw(o, "<a class=\"mobile-nav-repo\" href=\"")
+      kitsite.text(o, cfg.repository)
+      kitsite.raw(o, "\">GitHub &#8599;</a>")
+    }
+    kitsite.raw(o, "</nav>\n</details>\n")
+  }
+  kitsite.raw(o, "<a class=\"brand\" href=\"")
+  kitsite.text(o, prefix)
+  kitsite.raw(o, "index.html\">")
+  kitsite.raw(o, cfg.logo_svg)
+  kitsite.raw(o, "<span>")
+  kitsite.text(o, cfg.brand)
+  kitsite.raw(o, "</span></a>\n<nav class=\"sections\" aria-label=\"Sections\">")
+  for tab in cfg.top_tabs {
+    active := tab.section.len > 0 && active_section == tab.section
+    hub_nav_link(o, prefix, tab.href, tab.label, active)
+  }
+  kitsite.raw(o, "</nav>\n<div class=\"search\" role=\"search\">")
+  kitsite.raw(o, HubSearchIcon)
+  kitsite.raw(o, "<input id=\"dcf-search\" type=\"search\" placeholder=\"")
+  if cfg.search_placeholder.len == 0 {
+    kitsite.raw(o, "Search ")
+    kitsite.text(o, cfg.brand)
+    kitsite.raw(o, " docs...")
+  } else {
+    kitsite.text(o, cfg.search_placeholder)
+  }
+  kitsite.raw(o, "\" autocomplete=\"off\" spellcheck=\"false\" aria-label=\"Search the documentation\" aria-controls=\"dcf-results\"><kbd>/</kbd><div id=\"dcf-panel\" class=\"search-panel\" hidden><div id=\"dcf-search-tabs\" class=\"search-tabs\" role=\"tablist\" aria-label=\"Filter search results\"></div><ul id=\"dcf-results\" role=\"listbox\"></ul><div id=\"dcf-search-foot\" class=\"search-foot\"><span><kbd>&#8593;</kbd><kbd>&#8595;</kbd> navigate</span><span><kbd>&#8629;</kbd> open</span><span><kbd>Esc</kbd> close</span></div></div></div>\n")
+  kitsite.raw(o, "<button class=\"icon theme\" type=\"button\" title=\"Switch theme (Light / Warm / Dark)\" aria-label=\"Switch color theme\">")
+  kitsite.raw(o, HubThemeIcon)
+  kitsite.raw(o, "</button>\n<a class=\"repo\" href=\"")
+  kitsite.text(o, cfg.repository)
+  kitsite.raw(o, "\">GitHub</a>\n</div>\n</header>\n")
+}
+
 fn hub_head(o: *kitsite.Out, prefix: str, title: str, description: str, canonical_path: str) in region {
   kitsite.raw(o, "<!doctype html>\n<html lang=\"en\" data-root=\"")
   kitsite.text(o, prefix)
@@ -297,7 +360,7 @@ fn write_notes_and_extras(site: *const kitsite.Site) {
       idx := kitsite.Out{ buffer: strings.make_builder(notes.len * 320 + 4096) }
       hub_head(&idx, "../", "Notes — Matthew Dray", "Short notes, devlogs, and experiments by Matthew Dray (17robots).", "/notes/")
       kitsite.raw(&idx, "<body class=\"home personal\">\n")
-      kitsite.top_bar(&idx, site.cfg, "../", "notes", false)
+      hub_top_bar(&idx, site.cfg, "../", "notes")
       kitsite.raw(&idx, "<main id=\"dcf-content\" class=\"personal-main\">\n<section class=\"bio-section bio-intro\">\n<div class=\"bio-row-head\">\n<h1>Notes</h1>\n<a class=\"quiet-more\" href=\"../feed.xml\">Atom feed &#8599;</a>\n</div>\n<p class=\"bio-motto\">Short devlogs, writeups, and things worth writing down.</p>\n</section>\n<section class=\"bio-section\">\n<ul class=\"notes-list\">\n")
       for n in notes {
         kitsite.raw(&idx, "<li><a href=\"")
@@ -327,7 +390,7 @@ fn write_notes_and_extras(site: *const kitsite.Site) {
         pg := kitsite.Out{ buffer: strings.make_builder(md.len * 2 + 4096) }
         hub_head(&pg, "../", strings.format("{} — Matthew Dray", n.title), n.summary, strings.format("/notes/{}.html", n.slug))
         kitsite.raw(&pg, "<body class=\"home personal\">\n")
-        kitsite.top_bar(&pg, site.cfg, "../", "notes", false)
+        hub_top_bar(&pg, site.cfg, "../", "notes")
         kitsite.raw(&pg, "<main id=\"dcf-content\" class=\"personal-main\">\n<article class=\"note-article\">\n<p class=\"bio-eyebrow\"><a href=\"index.html\">&#8592; All notes</a> &middot; <time datetime=\"")
         kitsite.text(&pg, n.date)
         kitsite.raw(&pg, "\">")
@@ -377,7 +440,7 @@ fn write_notes_and_extras(site: *const kitsite.Site) {
       nf := kitsite.Out{ buffer: strings.make_builder(4096) }
       hub_head(&nf, "/", "Page Not Found — 17robots", "The page you requested could not be found.", "/404.html")
       kitsite.raw(&nf, "<body class=\"home personal\">\n")
-      kitsite.top_bar(&nf, site.cfg, "/", "", false)
+      hub_top_bar(&nf, site.cfg, "/", "")
       kitsite.raw(&nf, "<main id=\"dcf-content\" class=\"personal-main\">\n<section class=\"bio-section bio-intro\">\n<p class=\"bio-eyebrow\">404 &middot; Not Found</p>\n<h1>Nothing lives here.</h1>\n<p class=\"bio-motto\">That page moved, never existed, or got refactored away.</p>\n<nav class=\"bio-links\" aria-label=\"Recovery links\">\n<a class=\"primary-link\" href=\"/\">Home &#8594;</a>\n<a href=\"/tools/\">Tools &amp; Stack</a>\n<a href=\"/notes/\">Notes</a>\n<a href=\"/docs/ecosystem.html\">Guides</a>\n</nav>\n</section>\n")
       write_personal_footer(&nf, "/")
       fs.write_text(path.join(site.output, "404.html"), strings.text(&nf.buffer)) catch err {

@@ -152,6 +152,11 @@ def main():
             errors.append("index.html: missing personal intro")
         if "https://x.com/_17robots" not in index_html:
             errors.append("index.html: missing X link")
+        for non_side in ("index.html", "tools/index.html", "notes/index.html", "404.html"):
+            if non_side in inspectors:
+                page_html = (out_dir / non_side).read_text(encoding="utf-8")
+                if '<details class="mobile-nav">' not in page_html or "mobile-nav-panel" not in page_html:
+                    errors.append(f"{non_side}: missing mobile-nav menu for non-sidebar page")
 
         tools_rel = "tools/index.html"
         if tools_rel not in inspectors:

@@ -171,7 +171,7 @@ fn render_tools_page(o: *kitsite.Out, site: *const kitsite.Site) in region {
   prefix := "../"
   hub_head(o, prefix, "Tools — 17robots", ToolsTagline, "/tools/")
   kitsite.raw(o, "<body class=\"home\">\n")
-  kitsite.top_bar(o, site.cfg, prefix, "tools", false)
+  hub_top_bar(o, site.cfg, prefix, "tools")
   kitsite.raw(o, "<main id=\"dcf-content\">\n")
 
   // Hero band
@@ -327,7 +327,7 @@ fn render_home(o: *kitsite.Out, site: *const kitsite.Site) in region {
 
   hub_head(o, "", "Matthew Dray — 17robots", HomeTagline, "/")
   kitsite.raw(o, "<body class=\"home personal\">\n")
-  kitsite.top_bar(o, site.cfg, "", "", false)
+  hub_top_bar(o, site.cfg, "", "")
   kitsite.raw(o, "<main id=\"dcf-content\" class=\"personal-main\">\n")
 
   // Personal intro
