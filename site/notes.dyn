@@ -62,7 +62,23 @@ fn hub_top_bar(o: *kitsite.Out, cfg: *const kitsite.Config, prefix: str, active_
     active := tab.section.len > 0 && active_section == tab.section
     hub_nav_link(o, prefix, tab.href, tab.label, active)
   }
-  kitsite.raw(o, "</nav>\n<div class=\"search\" role=\"search\">")
+  kitsite.raw(o, "</nav>\n<div class=\"search\" role=\"search\"><button type=\"button\" class=\"search-trigger\" id=\"dcf-search-open\" aria-haspopup=\"dialog\" aria-controls=\"dcf-panel\">")
+  kitsite.raw(o, HubSearchIcon)
+  kitsite.raw(o, "<span class=\"search-trigger-label\">")
+  if cfg.search_placeholder.len == 0 {
+    kitsite.raw(o, "Search ")
+    kitsite.text(o, cfg.brand)
+    kitsite.raw(o, " docs...")
+  } else {
+    kitsite.text(o, cfg.search_placeholder)
+  }
+  kitsite.raw(o, "</span><kbd class=\"search-kbd\">&#8984;K</kbd></button></div>\n")
+  kitsite.raw(o, "<button class=\"icon theme\" type=\"button\" title=\"Switch theme (Light / Warm / Dark)\" aria-label=\"Switch color theme\">")
+  kitsite.raw(o, HubThemeIcon)
+  kitsite.raw(o, "</button>\n<a class=\"repo\" href=\"")
+  kitsite.text(o, cfg.repository)
+  kitsite.raw(o, "\">GitHub</a>\n</div>\n</header>\n")
+  kitsite.raw(o, "<div id=\"dcf-panel\" class=\"search-panel\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Search documentation\" hidden><div class=\"search-dialog\"><div class=\"search-head\">")
   kitsite.raw(o, HubSearchIcon)
   kitsite.raw(o, "<input id=\"dcf-search\" type=\"search\" placeholder=\"")
   if cfg.search_placeholder.len == 0 {
@@ -72,12 +88,7 @@ fn hub_top_bar(o: *kitsite.Out, cfg: *const kitsite.Config, prefix: str, active_
   } else {
     kitsite.text(o, cfg.search_placeholder)
   }
-  kitsite.raw(o, "\" autocomplete=\"off\" spellcheck=\"false\" aria-label=\"Search the documentation\" aria-controls=\"dcf-results\"><kbd>/</kbd><div id=\"dcf-panel\" class=\"search-panel\" hidden><div id=\"dcf-search-tabs\" class=\"search-tabs\" role=\"tablist\" aria-label=\"Filter search results\"></div><ul id=\"dcf-results\" role=\"listbox\"></ul><div id=\"dcf-search-foot\" class=\"search-foot\"><span><kbd>&#8593;</kbd><kbd>&#8595;</kbd> navigate</span><span><kbd>&#8629;</kbd> open</span><span><kbd>Esc</kbd> close</span></div></div></div>\n")
-  kitsite.raw(o, "<button class=\"icon theme\" type=\"button\" title=\"Switch theme (Light / Warm / Dark)\" aria-label=\"Switch color theme\">")
-  kitsite.raw(o, HubThemeIcon)
-  kitsite.raw(o, "</button>\n<a class=\"repo\" href=\"")
-  kitsite.text(o, cfg.repository)
-  kitsite.raw(o, "\">GitHub</a>\n</div>\n</header>\n")
+  kitsite.raw(o, "\" autocomplete=\"off\" spellcheck=\"false\" aria-label=\"Search the documentation\" aria-controls=\"dcf-results\"><button type=\"button\" class=\"search-close\" id=\"dcf-search-close\" aria-label=\"Close search\"><kbd>Esc</kbd></button></div><div id=\"dcf-search-tabs\" class=\"search-tabs\" role=\"tablist\" aria-label=\"Filter search results\"></div><ul id=\"dcf-results\" role=\"listbox\"></ul><div id=\"dcf-search-foot\" class=\"search-foot\"><span><kbd>&#8593;</kbd><kbd>&#8595;</kbd> navigate</span><span><kbd>&#8629;</kbd> open</span><span><kbd>Esc</kbd> close</span></div></div></div>\n")
 }
 
 fn hub_head(o: *kitsite.Out, prefix: str, title: str, description: str, canonical_path: str) in region {
@@ -341,7 +352,7 @@ fn render_note_markdown(o: *kitsite.Out, src: str) in region {
 fn write_personal_footer(o: *kitsite.Out, prefix: str) in region {
   kitsite.raw(o, "</main>\n<footer class=\"personal-foot\">\n<div class=\"personal-foot-inner\">\n<span>Matthew Dray &middot; Ohio</span>\n<span>MIT open source &middot; <a href=\"")
   kitsite.text(o, prefix)
-  kitsite.raw(o, "feed.xml\">RSS</a> &middot; <a href=\"")
+  kitsite.raw(o, "feed.xml\">Atom</a> &middot; <a href=\"")
   kitsite.text(o, prefix)
   kitsite.raw(o, "docs/site-generator.html\">Site generated in Dyn</a></span>\n</div>\n</footer>\n</body>\n</html>\n")
 }

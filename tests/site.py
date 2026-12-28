@@ -23,6 +23,7 @@ EXPECTED_TOOLS = (
     "https://17robots.github.io/door/",
     "https://17robots.github.io/deck/",
     "https://17robots.github.io/dna/",
+    "https://github.com/17robots/kit",
     "https://github.com/17robots/dyn-editors",
 )
 
@@ -129,10 +130,10 @@ def main():
                     if frag and frag not in p.ids:
                         errors.append(f"{rel}: missing local anchor #{frag}")
                     continue
-                if href.startswith("/"):
-                    target_abs = href.lstrip("/")
+                if target.startswith("/"):
+                    target_abs = target.lstrip("/")
                     resolved = posixpath.normpath(target_abs) if target_abs else "index.html"
-                    if href.endswith("/"):
+                    if target.endswith("/"):
                         resolved = posixpath.join(resolved, "index.html") if target_abs else "index.html"
                 else:
                     resolved = posixpath.normpath(posixpath.join(base_dir, target))
@@ -157,14 +158,18 @@ def main():
                 page_html = (out_dir / non_side).read_text(encoding="utf-8")
                 if '<details class="mobile-nav">' not in page_html or "mobile-nav-panel" not in page_html:
                     errors.append(f"{non_side}: missing mobile-nav menu for non-sidebar page")
+                hdr_end = page_html.find("</header>")
+                panel_pos = page_html.find('id="dcf-panel"')
+                if hdr_end != -1 and panel_pos != -1 and panel_pos < hdr_end:
+                    errors.append(f"{non_side}: #dcf-panel must not be nested inside <header> (backdrop-filter traps fixed modal)")
 
         tools_rel = "tools/index.html"
         if tools_rel not in inspectors:
             errors.append("missing tools/index.html")
         else:
             tools_html = (out_dir / tools_rel).read_text(encoding="utf-8")
-            if inspectors[tools_rel].tool_cards != 11:
-                errors.append(f"{tools_rel}: expected 11 tool cards, got {inspectors[tools_rel].tool_cards}")
+            if inspectors[tools_rel].tool_cards != 12:
+                errors.append(f"{tools_rel}: expected 12 tool cards, got {inspectors[tools_rel].tool_cards}")
             for tab in ("dyn", "dcf", "infra", "apps"):
                 if f'data-tab="{tab}"' not in tools_html:
                     errors.append(f"{tools_rel}: missing hero tab {tab}")

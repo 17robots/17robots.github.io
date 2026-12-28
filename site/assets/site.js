@@ -3,7 +3,7 @@
 //   - Hero code tab switcher + live terminal command/output preview
 //   - Interactive project category filter pills
 //   - Persistent sidebar collapse & mobile drawer, reading progress bar, copy buttons, active TOC
-//   - Instant keyboard search (/) over search.json with dynamic group filter tabs
+//   - Command-palette search modal (Cmd/Ctrl+K or /) over search.json
 (function () {
   "use strict";
   var doc = document;
@@ -51,6 +51,12 @@
       syncThemeButton();
       try { localStorage.setItem("dcf-theme", next); } catch (e) {}
     });
+  }
+
+  // Adapt shortcut key hint for non-macOS platforms
+  var kbdHint = doc.querySelector(".search-kbd");
+  if (kbdHint && navigator.platform && !/Mac|iPhone|iPad/i.test(navigator.platform)) {
+    kbdHint.textContent = "Ctrl K";
   }
 
   // Hero code tab switcher + dynamic terminal strip
@@ -193,18 +199,27 @@
     track();
   }
 
-  // Search over search.json
+  // Command palette search over search.json
+  var openBtn = doc.getElementById("dcf-search-open");
+  var closeBtn = doc.getElementById("dcf-search-close");
   var input = doc.getElementById("dcf-search");
   var panel = doc.getElementById("dcf-panel");
   var tabsEl = doc.getElementById("dcf-search-tabs");
   var list = doc.getElementById("dcf-results");
   var footEl = doc.getElementById("dcf-search-foot");
   if (!input || !panel || !list) return;
+  if (panel.parentNode && panel.parentNode !== doc.body) {
+    doc.body.appendChild(panel);
+  }
   var index = null, loading = null, shown = [], selected = -1, activeTab = "All";
   var tabNames = ["All"];
+  var lastFocused = null;
 
   function load() {
-    if (!loading) loading = fetch(base + "search.json").then(function (r) { return r.json(); }).then(function (data) {
+    if (!loading) loading = fetch(base + "search.json").then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (data) {
       var seen = { All: true };
       tabNames = ["All"];
       data.pages.forEach(function (p) {
@@ -223,6 +238,9 @@
           top: !e[1],
         };
       });
+    }).catch(function (err) {
+      loading = null;
+      throw err;
     });
     return loading;
   }
@@ -268,6 +286,7 @@
     var li = doc.createElement("li"), a = doc.createElement("a");
     li.setAttribute("role", "option");
     a.href = entry.url;
+    a.addEventListener("click", closeSearch);
     var where = doc.createElement("span");
     where.className = "where";
     var pageSpan = doc.createElement("span");
@@ -322,7 +341,23 @@
     list.textContent = "";
     selected = -1;
     shown = [];
-    if (!query || !index) { panel.hidden = !query; return; }
+    if (!index) return;
+
+    if (!query) {
+      var topPages = index.filter(function (e) { return e.top; });
+      var topCounts = { All: topPages.length };
+      topPages.forEach(function (e) { topCounts[e.group] = (topCounts[e.group] || 0) + 1; });
+      if (activeTab !== "All" && !topCounts[activeTab]) activeTab = "All";
+      renderTabs(topCounts);
+      shown = topPages
+        .filter(function (e) { return activeTab === "All" || e.group === activeTab; })
+        .slice(0, 12);
+      shown.forEach(function (e) { list.appendChild(item(e, [])); });
+      if (footEl) footEl.setAttribute("data-count", shown.length + (shown.length === 1 ? " page" : " pages"));
+      if (shown.length) select(0);
+      return;
+    }
+
     var words = query.split(/\s+/);
     var matched = [];
     var counts = { All: 0 };
@@ -352,30 +387,54 @@
       var total = counts[activeTab] || 0;
       footEl.setAttribute("data-count", total + (total === 1 ? " match" : " matches"));
     }
-    panel.hidden = false;
     if (shown.length) select(0);
   }
 
-  input.addEventListener("focus", function () { load().then(render, function () {}); });
+  function showLoadError() {
+    list.textContent = "";
+    var failed = doc.createElement("li");
+    failed.className = "empty";
+    failed.textContent = "Search requires serving the site over HTTP.";
+    list.appendChild(failed);
+  }
+
+  function openSearch() {
+    if (!panel.hidden) { input.focus(); input.select(); return; }
+    lastFocused = doc.activeElement;
+    panel.hidden = false;
+    doc.body.classList.add("search-open");
+    input.focus();
+    input.select();
+    load().then(render, showLoadError);
+  }
+
+  function closeSearch() {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    doc.body.classList.remove("search-open");
+    input.blur();
+    if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
+  }
+
+  if (openBtn) openBtn.addEventListener("click", openSearch);
+  if (closeBtn) closeBtn.addEventListener("click", closeSearch);
+  panel.addEventListener("click", function (event) {
+    if (event.target === panel) closeSearch();
+  });
+
   input.addEventListener("input", function () {
     activeTab = "All";
-    if (index) render(); else load().then(render, function () {
-      list.textContent = "";
-      var failed = doc.createElement("li");
-      failed.className = "empty";
-      failed.textContent = "Search needs the site served over HTTP.";
-      list.appendChild(failed);
-      panel.hidden = false;
-    });
+    if (index) render(); else load().then(render, showLoadError);
   });
   input.addEventListener("keydown", function (event) {
     if (event.key === "ArrowDown" && shown.length) { event.preventDefault(); select((selected + 1) % shown.length); }
     else if (event.key === "ArrowUp" && shown.length) { event.preventDefault(); select((selected + shown.length - 1) % shown.length); }
-    else if (event.key === "Enter" && shown[selected]) { location.href = shown[selected].url; panel.hidden = true; }
-    else if (event.key === "Escape") { input.value = ""; panel.hidden = true; input.blur(); }
+    else if (event.key === "Enter" && shown[selected]) { location.href = shown[selected].url; closeSearch(); }
+    else if (event.key === "Escape") { event.preventDefault(); closeSearch(); }
   });
-  doc.addEventListener("click", function (event) { if (!event.target.closest(".search")) panel.hidden = true; });
+
   doc.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && !panel.hidden) { event.preventDefault(); closeSearch(); return; }
     if (event.key === "Escape" && doc.body.classList.contains("nav-open")) { drawer(false); return; }
     if (event.key === "Escape" && mobileNav && mobileNav.open) {
       mobileNav.open = false;
@@ -388,8 +447,7 @@
     if ((!typing && !event.ctrlKey && !event.metaKey && !event.altKey && (event.key === "/" || event.key === "s" || event.key === "S")) ||
         ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k")) {
       event.preventDefault();
-      input.focus();
-      input.select();
+      openSearch();
       return;
     }
     if (!typing && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && panel.hidden) {

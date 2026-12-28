@@ -1,0 +1,60 @@
+//@schema $deck/deck
+shell = [bash, "-euo", pipefail, "-c"]
+
+vars {
+  dyn { env = DYN, default = "dyn" }
+}
+
+recipes {
+  deps {
+    doc = "Fetch vendored Dyn dependencies (kit/site)"
+    sh = "{{dyn}} get"
+  }
+
+  check {
+    doc = "Type-check, vet, and check formatting of the pure-Dyn site generator"
+    sh = """
+      {{dyn}} check site
+      {{dyn}} vet site
+      {{dyn}} fmt --check site
+      """
+  }
+
+  fmt {
+    doc = "Format Dyn sources in site/"
+    sh = "{{dyn}} fmt site"
+  }
+
+  build {
+    doc = "Build the static site into build/site using the pure-Dyn generator"
+    sh = """
+      mkdir -p build
+      {{dyn}} build site --release --output build/hub-site
+      ./build/hub-site . build/site
+      """
+  }
+
+  site {
+    doc = "Alias for build"
+    deps = [build]
+    sh = "true"
+  }
+
+  test {
+    doc = "Run check, build, and full site validation (HTML, links, anchors, search.json & JS)"
+    deps = [check]
+    sh = "python3 tests/site.py"
+  }
+
+  "site-check" {
+    doc = "Alias for test"
+    deps = [test]
+    sh = "true"
+  }
+
+  serve {
+    doc = "Build and serve locally on http://127.0.0.1:8080"
+    deps = [build]
+    sh = "python3 -m http.server 8080 --bind 127.0.0.1 --directory build/site"
+  }
+}

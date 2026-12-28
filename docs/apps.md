@@ -42,31 +42,29 @@ memory = 512MiB
 
 ## Trackr
 
-Trackr *(private preview)* is a fast, local-first, page-based workspace engine written in Dyn with a swappable SolidJS 2.0 web client and a self-contained native desktop application (`trackr-desktop`).
+Trackr *(private preview — private repository, no public binaries yet)* is a fast, local-first, page-based workspace engine written in Dyn with a swappable SolidJS 2.0 web client and a self-contained native desktop application (`trackr-desktop`).
 
 - **Pure-Dyn Core (`core/`):** Owns workspaces, DCF-backed models, unified pages (text, canvas, and collection views with multi-column block rows), typed + ad-hoc properties, global collection queries, and an append-only `events_log`.
 - **Single-Binary Desktop & Server:** `trackr-desktop` embeds both the multi-worker Dyn HTTP server and built web UI into one native executable (GTK/WebKitGTK on Linux, Cocoa/WKWebView on macOS, Win32/WebView2 on Windows).
 - **Offline Copies & Multi-Device Sync:** Keep local `.trackr` SQLite vaults, connect to remote vault servers with accounts and roles, and sync offline copies automatically with line-level conflict merging.
 - **Built-in AI / MCP Server:** Ships a stdio Model Context Protocol server and JSON CLI so AI agents can search, read, create, and update pages with every write audited as `actor: "ai"`.
 
-```sh
-mise use -g github:17robots/trackr
-trackr init personal.trackr --name "Personal"
-trackr serve personal.trackr --port 7331
-```
+Trackr is currently in private development and not yet distributed via Homebrew, `mise`, or public GitHub Releases.
 
 ## DNA
 
 [DNA](https://17robots.github.io/dna/) ([GitHub](https://github.com/17robots/dna)) is an experimental native modal editor written in Dyn with zero web runtime.
 
-- **Dual Frontends:** Hardware-accelerated OpenGL desktop window (Wayland or X11) and terminal UI (`dna --tui`).
+- **Dual Frontends:** Hardware-accelerated OpenGL desktop window (Linux Wayland/X11, macOS Apple Silicon, Windows) and terminal UI (`dna --tui`).
 - **Helix & Vim Keymaps:** Switchable built-in Helix-style and Vim keymaps, space leader menus, smartcase project search, and replace preview.
 - **Developer Workflow Built In:** LSP diagnostics, symbols and references, Tree-sitter highlighting, inline Git and Jujutsu (`jj`) hunk diffs/blame, editable directory explorer, and DCF-validated configuration (`~/.config/dna/config.dcf`).
 
 ```sh
-mise use -g 'github:17robots/dna[prerelease=true,strip_components=1,bin_path=.]@0.1.0-preview.42'
+brew install 17robots/tap/dna
 dna path/to/project
 ```
+
+*(Also available via `curl -fsSL https://17robots.github.io/install.sh | bash -s -- dna` or `mise`; see [Install & Editors](install.md#install-dna--apps).)*
 
 ## Editor Integrations
 
